@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SignatureStudio
 
-## Getting Started
+A free, browser-only professional email signature generator for individuals, freelancers and businesses.
 
-First, run the development server:
+- 10 templates (corporate, minimalist, modern) with live preview
+- Name, title, department, pronouns, company, email, phone, mobile, website, address
+- Profile photo and company logo (hosted https URLs)
+- 14 social networks with 5 icon styles, reorderable
+- WhatsApp click-to-chat, CTA button, meeting booking button, promotional banner, confidentiality disclaimer
+- Accent / text colours, email-safe fonts, font & name size, photo size & shape, logo width, alignment, spacing
+- Light/dark background preview, desktop/mobile width, HTML source view
+- Copy rendered rich HTML, copy HTML source, download `.html`
+- Autosave, multiple saved signatures, JSON export/import — all in `localStorage`
+- Installation guides for Gmail, Outlook, Apple Mail and Thunderbird
+- SEO landing page with FAQ (JSON-LD), sitemap, robots and Open Graph image
+
+No backend, no database, no authentication, no paid APIs.
+
+## Tech stack
+
+Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS 4 · shadcn/ui (Radix) · Lucide icons · next-themes · sonner
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Script              | What it does                                |
+| ------------------- | ------------------------------------------- |
+| `npm run dev`       | Development server                          |
+| `npm run lint`      | ESLint (Next.js core-web-vitals + TS rules) |
+| `npm run typecheck` | `tsc --noEmit`                              |
+| `npm run build`     | Production build (all routes are static)    |
+| `npm run check`     | lint + typecheck + build                    |
+| `npm start`         | Serve the production build                  |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/
+    page.tsx              Landing page (SEO, features, gallery, FAQ + JSON-LD)
+    editor/page.tsx       Editor route (client-only editor, loaded with ssr:false)
+    guides/page.tsx       Installation guides + compatibility table
+    sitemap.ts, robots.ts, opengraph-image.tsx
+  components/
+    editor/               Editor shell, store (context), panels, preview, saved menu
+    landing/              Hero live demo
+    signature-frame.tsx   Sandboxed, auto-sizing iframe preview
+    template-card.tsx     Template thumbnail
+    install-guide.tsx     Client-by-client instructions
+    ui/                   shadcn/ui components
+  lib/signature/
+    types.ts              SignatureConfig model
+    constants.ts          Templates, networks, fonts, icon CDN
+    defaults.ts           Default config + normalizeConfig (validates untrusted JSON)
+    render.ts             The HTML engine — all 10 templates
+    validate.ts           Compatibility checks (https, SVG/WebP, base64, Gmail 10k limit…)
+    export.ts             Clipboard (rich + source), downloads, JSON import/export
+    storage.ts            localStorage persistence
+```
 
-## Learn More
+## How the signature HTML is generated
 
-To learn more about Next.js, take a look at the following resources:
+`src/lib/signature/render.ts` is a pure function (`renderSignature(config) → string`) that follows email-developer rules:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Tables only** for layout (`role="presentation"`, `cellpadding/cellspacing/border="0"`), never flexbox/grid/floats.
+- **Inline CSS only** — no `<style>`, no classes, no web fonts, no JavaScript.
+- `font-family` is repeated on every text node because Outlook does not inherit it into tables.
+- Alignment uses the HTML `align` attribute (aligns text *and* images/nested tables in every client).
+- Images: absolute `http(s)` URLs only, with `width`/`height` attributes, `display:block`, `border:0` and `alt` text.
+- Social and contact icons are PNGs from the public icons8 CDN (`img.icons8.com`) — SVG is blocked by Gmail/Outlook.
+- Buttons are "bulletproof": a `bgcolor` table cell with padding, not a styled link.
+- **All user text is HTML-escaped**, and every URL is scheme-checked (`javascript:`, `data:`, `file:` are dropped).
+- Output is compact to stay below Gmail's 10,000-character limit; the editor shows a live size meter.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The exported HTML is fully self-contained and works without this application.
 
-## Deploy on Vercel
+### Copy to clipboard
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`copyRichHtml` first tries `navigator.clipboard.write` with `text/html` + `text/plain`. If the browser refuses (older browsers, permissions, non-secure contexts) it falls back to rendering the signature into an off-screen `contenteditable` element, selecting it, and running `document.execCommand("copy")`. If both fail, the user is told to use **Download HTML**.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Known limitations
+
+- Email clients render HTML differently. Outlook for Windows ignores `border-radius` (square photos/buttons); some mobile apps simplify styles. This is explained in the app and the guides.
+- Images must be hosted by the user. The app deliberately does not upload anything.
+- Social icons depend on the public icons8 CDN. To self-host, replace the `iconUrl()` function in `src/lib/signature/constants.ts` with your own PNG URLs.
+- Sample photo/logo/banner URLs in the default config use `randomuser.me` and `placehold.co` for demonstration only.
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for hosting instructions.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { renderDocument } from "@/lib/signature/render";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +26,12 @@ interface Size {
 interface ContentSize extends Size {
   /** All images finished (or failed) loading, so the size is final. */
   ready: boolean;
+}
+
+/** Round a CSS length to the nearest whole device pixel (handles 125%/150% display scaling). */
+function snap(value: number): number {
+  const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+  return Math.round(value * dpr) / dpr;
 }
 
 interface Rendered {
@@ -155,6 +161,26 @@ export function SignatureFrame({
     sync();
   }, [html, background, padding, sync]);
 
+  // Contain-fit (thumbnails): scale the signature, not the whole virtual page, into the box and center it.
+  const cw = Math.min(content?.w ?? virtualWidth ?? 0, virtualWidth ?? 0);
+  const ch = content?.h ?? docHeight;
+  const scale = box && cw ? Math.min(1, box.w / cw, box.h / ch) : 0;
+  const rawLeft = box ? Math.max(0, (box.w - cw * scale) / 2) : 0;
+  const rawTop = box ? Math.max(0, (box.h - ch * scale) / 2) : 0;
+
+  // Put the thumbnail on whole device pixels *on the page*, not just inside its box: card
+  // sizes in a flexible grid are often fractional (e.g. 198.75px). A scaled iframe at a
+  // sub-pixel position is re-snapped by the compositor on every scroll and repaint, which
+  // makes its text shiver. Runs after every render so a moved card is corrected too.
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+    const boxEl = boxRef.current;
+    if (!virtualWidth || !frame || !boxEl) return;
+    const r = boxEl.getBoundingClientRect();
+    frame.style.left = `${snap(r.left + rawLeft) - r.left}px`;
+    frame.style.top = `${snap(r.top + rawTop) - r.top}px`;
+  });
+
   if (!virtualWidth) {
     return (
       <div className={className}>
@@ -171,12 +197,6 @@ export function SignatureFrame({
     );
   }
 
-  // Contain-fit: scale the signature (not the whole virtual page) into the box and center it.
-  const cw = Math.min(content?.w ?? virtualWidth, virtualWidth);
-  const ch = content?.h ?? docHeight;
-  const scale = box ? Math.min(1, box.w / cw, box.h / ch) : 0;
-  const left = box ? Math.max(0, (box.w - cw * scale) / 2) : 0;
-  const top = box ? Math.max(0, (box.h - ch * scale) / 2) : 0;
 
   return (
     <div ref={boxRef} className={cn("relative overflow-hidden", className)} style={{ backgroundColor: background }}>
@@ -191,8 +211,6 @@ export function SignatureFrame({
         aria-hidden="true"
         className="pointer-events-none absolute border-0"
         style={{
-          left,
-          top,
           width: virtualWidth,
           height: Math.max(docHeight, ch),
           transform: `scale(${scale})`,

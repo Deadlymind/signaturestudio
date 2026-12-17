@@ -32,15 +32,21 @@ export function TemplateCard({ template, config, selected, onSelect, href, compa
 
   const body = (
     <>
-      <div className="relative overflow-hidden rounded-lg border bg-white">
-        <SignatureFrame html={html} padding={16} virtualWidth={620} interactive={false} title={`${template.name} template preview`} />
+      <div className="relative overflow-hidden rounded-lg border border-black/5 bg-white">
+        <SignatureFrame
+          html={html}
+          padding={14}
+          virtualWidth={600}
+          title={`${template.name} template preview`}
+          className={compact ? "aspect-[2/1] w-full" : "aspect-[16/9] w-full"}
+        />
         {selected && (
           <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
             <Check className="size-3.5" />
           </span>
         )}
       </div>
-      <div className={cn("flex items-start justify-between gap-2", compact ? "mt-2" : "mt-3")}>
+      <div className={cn("flex flex-1 items-start justify-between gap-2", compact ? "mt-2 px-0.5" : "mt-3 px-0.5")}>
         <div className="min-w-0">
           <div className="text-sm font-semibold">{template.name}</div>
           {!compact && <p className="mt-0.5 text-xs text-muted-foreground">{template.description}</p>}
@@ -53,7 +59,7 @@ export function TemplateCard({ template, config, selected, onSelect, href, compa
   );
 
   const className = cn(
-    "group block w-full rounded-xl border bg-card p-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+    "group flex h-full w-full flex-col rounded-xl border bg-card p-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
     selected ? "border-primary ring-2 ring-primary/30" : "hover:border-foreground/20",
   );
 

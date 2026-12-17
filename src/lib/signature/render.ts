@@ -3,6 +3,8 @@
  *
  * Rules every template follows (email clients are far more limited than browsers):
  *  - Layout is done with nested <table role="presentation"> only — no flexbox, grid, floats.
+ *    Tables use border-collapse:separate + cellspacing=0: with "collapse", browsers ignore
+ *    border-radius on cells, which squares off buttons, badges and cards.
  *  - All CSS is inline. No <style>, no classes, no external CSS, no JavaScript.
  *  - Only widely supported properties: font-*, color, background-color, padding, border,
  *    border-radius (ignored by Outlook desktop, degrades to square), line-height.
@@ -139,7 +141,7 @@ function ts(x: Ctx, o: TextOpts = {}): string {
 }
 
 function table(inner: string, opts: { style?: string; attrs?: string } = {}): string {
-  return `<table cellpadding="0" cellspacing="0" border="0" role="presentation"${opts.attrs ?? ""} style="border-collapse:collapse;${opts.style ?? ""}">${inner}</table>`;
+  return `<table cellpadding="0" cellspacing="0" border="0" role="presentation"${opts.attrs ?? ""} style="border-collapse:separate;border-spacing:0;${opts.style ?? ""}">${inner}</table>`;
 }
 
 const alignAttr = (a: Alignment) => (a === "left" ? "" : ` align="${a}"`);
@@ -564,7 +566,7 @@ export function renderSignature(config: SignatureConfig, templateId: TemplateId 
     )
     .join("\n");
   const full = align !== "left";
-  return `<!-- Email signature generated with SignatureStudio -->\n<table cellpadding="0" cellspacing="0" border="0" role="presentation"${full ? ` width="100%"` : ""} style="border-collapse:collapse;${full ? "width:100%;" : ""}${ts(x)}">\n${rows}\n</table>`;
+  return `<!-- Email signature generated with SignatureStudio -->\n<table cellpadding="0" cellspacing="0" border="0" role="presentation"${full ? ` width="100%"` : ""} style="border-collapse:separate;border-spacing:0;${full ? "width:100%;" : ""}${ts(x)}">\n${rows}\n</table>`;
 }
 
 /** Plain-text version for clipboard fallbacks and text-only email clients. */

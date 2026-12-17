@@ -221,7 +221,7 @@ export function SegmentedField<T extends string>({ label, value, options, onChan
         className="w-full"
       >
         {options.map((o) => (
-          <ToggleGroupItem key={o.value} value={o.value} title={o.title} aria-label={o.title} className="flex-1 text-xs">
+          <ToggleGroupItem key={o.value} value={o.value} title={o.title} aria-label={typeof o.label === "string" ? undefined : o.title} className="flex-1 text-xs">
             {o.label}
           </ToggleGroupItem>
         ))}

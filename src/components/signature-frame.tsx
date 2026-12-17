@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { renderDocument } from "@/lib/signature/render";
 import { cn } from "@/lib/utils";
 
@@ -28,9 +28,19 @@ interface ContentSize extends Size {
   ready: boolean;
 }
 
+interface Rendered {
+  html: string;
+  background: string;
+  padding: number;
+}
+
 /**
  * Renders signature HTML inside a sandboxed iframe (no scripts) so the app's CSS cannot leak into
  * the preview — what you see is what the email client receives. The frame auto-sizes to its content.
+ *
+ * The document is loaded once; later changes are swapped into its <body> in place. Reloading via
+ * srcDoc on every keystroke blanks the frame for a moment and re-decodes every image, which made
+ * the preview visibly jerk while typing or switching templates.
  */
 export function SignatureFrame({
   html,
@@ -49,8 +59,15 @@ export function SignatureFrame({
   /** Size of the signature itself, including padding — what thumbnails fit to. */
   const [content, setContent] = useState<ContentSize | null>(null);
   const [box, setBox] = useState<Size | null>(null);
+  /** Thumbnails fade in once, then stay visible through later updates. */
+  const [shown, setShown] = useState(false);
 
-  const doc = useMemo(() => renderDocument(html, { background, padding, title }), [html, background, padding, title]);
+  // Initial document only — never changes, so the iframe never reloads.
+  const [doc] = useState(() => renderDocument(html, { background, padding, title }));
+  const latestRef = useRef<Rendered>({ html, background, padding });
+  const appliedRef = useRef<Rendered>({ html, background, padding });
+  /** Bumped on every sync so callbacks from an older render ignore themselves. */
+  const genRef = useRef(0);
 
   useEffect(() => () => observerRef.current?.disconnect(), []);
 
@@ -69,28 +86,44 @@ export function SignatureFrame({
    * Measure the document. Measurement is driven from the parent window: the sandbox disables
    * scripts inside the frame, so observers created in the frame's realm never fire.
    */
-  const attach = useCallback(() => {
-    const body = frameRef.current?.contentDocument?.body;
-    if (!body || !body.childElementCount) return;
+  const sync = useCallback(() => {
+    const d = frameRef.current?.contentDocument;
+    const body = d?.body;
+    // Ignore the initial about:blank document that exists before srcdoc has loaded.
+    if (!d || !body || d.URL !== "about:srcdoc" || d.readyState !== "complete") return;
+
+    // Swap in the latest signature without reloading the document.
+    const next = latestRef.current;
+    const applied = appliedRef.current;
+    if (next.html !== applied.html) body.innerHTML = `\n${next.html}\n`;
+    if (next.background !== applied.background) body.style.backgroundColor = next.background;
+    if (next.padding !== applied.padding) body.style.padding = `${next.padding}px`;
+    appliedRef.current = next;
+
+    const gen = ++genRef.current;
     observerRef.current?.disconnect();
     const imgs = Array.from(body.querySelectorAll("img"));
     let forced = false;
     const measure = () => {
+      if (gen !== genRef.current) return;
+      const pad = next.padding;
       const h = Math.ceil(body.scrollHeight);
       if (h > 0) setDocHeight(h);
       const sig = body.querySelector(":scope > table") as HTMLElement | null;
       if (sig) {
-        const w = Math.ceil(sig.offsetWidth + padding * 2);
-        const sh = Math.ceil(sig.offsetHeight + padding * 2);
+        const w = Math.ceil(sig.offsetWidth + pad * 2);
+        const sh = Math.ceil(sig.offsetHeight + pad * 2);
         // Images without a fixed height (logos, banners) change the size when they arrive.
         // Thumbnails stay hidden until then so they never visibly re-zoom.
         const ready = forced || imgs.every((img) => img.complete);
         setContent((prev) => (prev && prev.w === w && prev.h === sh && prev.ready === ready ? prev : { w, h: sh, ready }));
+        if (ready) setShown(true);
       }
     };
     const ro = new ResizeObserver(measure);
     ro.observe(body);
     observerRef.current = ro;
+    measure();
     requestAnimationFrame(measure);
     imgs.forEach((img) => {
       if (img.complete) return;
@@ -104,17 +137,23 @@ export function SignatureFrame({
         measure();
       }, 2500);
     }
-  }, [padding]);
+  }, []);
 
   // A native load listener (not React's onLoad) so a load that happens before hydration is
-  // still handled: if the document is already complete we attach immediately.
+  // still handled: if the document is already complete we sync immediately.
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
-    if (frame.contentDocument?.readyState === "complete") attach();
-    frame.addEventListener("load", attach);
-    return () => frame.removeEventListener("load", attach);
-  }, [doc, attach]);
+    sync();
+    frame.addEventListener("load", sync);
+    return () => frame.removeEventListener("load", sync);
+  }, [sync]);
+
+  // Push every change into the already-loaded document (or queue it until the load event).
+  useEffect(() => {
+    latestRef.current = { html, background, padding };
+    sync();
+  }, [html, background, padding, sync]);
 
   if (!virtualWidth) {
     return (
@@ -158,7 +197,7 @@ export function SignatureFrame({
           height: Math.max(docHeight, ch),
           transform: `scale(${scale})`,
           transformOrigin: "top left",
-          opacity: box && content?.ready ? 1 : 0,
+          opacity: box && shown ? 1 : 0,
           transition: "opacity 150ms",
         }}
       />

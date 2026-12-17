@@ -23,6 +23,11 @@ interface Size {
   h: number;
 }
 
+interface ContentSize extends Size {
+  /** All images finished (or failed) loading, so the size is final. */
+  ready: boolean;
+}
+
 /**
  * Renders signature HTML inside a sandboxed iframe (no scripts) so the app's CSS cannot leak into
  * the preview — what you see is what the email client receives. The frame auto-sizes to its content.
@@ -42,7 +47,7 @@ export function SignatureFrame({
   /** Full document height (iframe height). */
   const [docHeight, setDocHeight] = useState(120);
   /** Size of the signature itself, including padding — what thumbnails fit to. */
-  const [content, setContent] = useState<Size | null>(null);
+  const [content, setContent] = useState<ContentSize | null>(null);
   const [box, setBox] = useState<Size | null>(null);
 
   const doc = useMemo(() => renderDocument(html, { background, padding, title }), [html, background, padding, title]);
@@ -68,6 +73,8 @@ export function SignatureFrame({
     const body = frameRef.current?.contentDocument?.body;
     if (!body || !body.childElementCount) return;
     observerRef.current?.disconnect();
+    const imgs = Array.from(body.querySelectorAll("img"));
+    let forced = false;
     const measure = () => {
       const h = Math.ceil(body.scrollHeight);
       if (h > 0) setDocHeight(h);
@@ -75,17 +82,28 @@ export function SignatureFrame({
       if (sig) {
         const w = Math.ceil(sig.offsetWidth + padding * 2);
         const sh = Math.ceil(sig.offsetHeight + padding * 2);
-        setContent((prev) => (prev && prev.w === w && prev.h === sh ? prev : { w, h: sh }));
+        // Images without a fixed height (logos, banners) change the size when they arrive.
+        // Thumbnails stay hidden until then so they never visibly re-zoom.
+        const ready = forced || imgs.every((img) => img.complete);
+        setContent((prev) => (prev && prev.w === w && prev.h === sh && prev.ready === ready ? prev : { w, h: sh, ready }));
       }
     };
     const ro = new ResizeObserver(measure);
     ro.observe(body);
     observerRef.current = ro;
     requestAnimationFrame(measure);
-    // Images load after the document; re-measure as they arrive.
-    body.querySelectorAll("img").forEach((img) => {
-      if (!img.complete) img.addEventListener("load", measure, { once: true });
+    imgs.forEach((img) => {
+      if (img.complete) return;
+      img.addEventListener("load", measure, { once: true });
+      img.addEventListener("error", measure, { once: true });
     });
+    // Never wait forever on a slow or hanging image host.
+    if (imgs.some((img) => !img.complete)) {
+      window.setTimeout(() => {
+        forced = true;
+        measure();
+      }, 2500);
+    }
   }, [padding]);
 
   // A native load listener (not React's onLoad) so a load that happens before hydration is
@@ -140,7 +158,7 @@ export function SignatureFrame({
           height: Math.max(docHeight, ch),
           transform: `scale(${scale})`,
           transformOrigin: "top left",
-          opacity: box && content ? 1 : 0,
+          opacity: box && content?.ready ? 1 : 0,
           transition: "opacity 150ms",
         }}
       />

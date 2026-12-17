@@ -59,7 +59,7 @@ export function TemplateCard({ template, config, selected, onSelect, href, compa
   );
 
   const className = cn(
-    "group flex h-full w-full flex-col rounded-xl border bg-card p-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+    "group flex h-full w-full flex-col rounded-xl border bg-card p-2.5 text-left transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
     selected ? "border-primary ring-2 ring-primary/30" : "hover:border-foreground/20",
   );
 

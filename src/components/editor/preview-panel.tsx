@@ -1,13 +1,14 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, Code2, Copy, Download, Eye, Info, Monitor, Moon, Smartphone, Sun, XCircle } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { SignatureFrame } from "@/components/signature-frame";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { TEMPLATES } from "@/lib/signature/constants";
-import { GMAIL_SIGNATURE_LIMIT } from "@/lib/signature/validate";
+import type { SignatureConfig } from "@/lib/signature/types";
+import { GMAIL_SIGNATURE_LIMIT, type Issue } from "@/lib/signature/validate";
 import { cn } from "@/lib/utils";
 import { useEditor } from "./store";
 import { useExportActions } from "./use-export";
@@ -18,9 +19,50 @@ type View = "preview" | "html";
 
 const BG = { light: "#FFFFFF", dark: "#1E1E1E" } as const;
 
+function sameUrl(a: string, b: string): boolean {
+  try {
+    return new URL(a).href === new URL(b).href;
+  } catch {
+    return a.trim() === b.trim();
+  }
+}
+
+/** Turn image URLs that failed to load in the preview into readable issues. */
+function brokenImageIssues(srcs: string[], config: SignatureConfig): Issue[] {
+  const named: { url: string; field: string; label: string }[] = [
+    { url: config.details.photoUrl, field: "photoUrl", label: "Profile photo" },
+    { url: config.details.logoUrl, field: "logoUrl", label: "Company logo" },
+    { url: config.banner.imageUrl, field: "banner", label: "Banner image" },
+  ];
+  const issues: Issue[] = [];
+  let icons = 0;
+  for (const src of new Set(srcs)) {
+    const match = named.find((n) => n.url && sameUrl(n.url, src));
+    if (match) {
+      issues.push({
+        level: "error",
+        field: match.field,
+        message: `${match.label} couldn’t be loaded. Check the link is public and opens the image itself, not a web page about it.`,
+      });
+    } else {
+      icons++;
+    }
+  }
+  if (icons) {
+    issues.push({
+      level: "warning",
+      field: "icons",
+      message: `${icons} icon image${icons === 1 ? "" : "s"} couldn’t be loaded. Check your internet connection; icons are served from a public CDN.`,
+    });
+  }
+  return issues;
+}
+
 export function PreviewPanel() {
-  const { html, config, issues } = useEditor();
+  const { html, config, issues: configIssues } = useEditor();
   const { copySignature, copySource, download } = useExportActions();
+  const [brokenSrcs, setBrokenSrcs] = useState<string[]>([]);
+  const issues = useMemo(() => [...brokenImageIssues(brokenSrcs, config), ...configIssues], [brokenSrcs, config, configIssues]);
   const [bg, setBg] = useState<Bg>("light");
   const [device, setDevice] = useState<Device>("desktop");
   const [view, setView] = useState<View>("preview");
@@ -91,7 +133,7 @@ export function PreviewPanel() {
             className={cn("mx-auto transition-[max-width] duration-300", device === "mobile" ? "max-w-[390px]" : "max-w-3xl")}
           >
             <EmailMock dark={dark}>
-              <SignatureFrame html={html} background={BG[bg]} padding={0} title="Your email signature" />
+              <SignatureFrame html={html} background={BG[bg]} padding={0} title="Your email signature" onBrokenImages={setBrokenSrcs} />
             </EmailMock>
             <p className="mt-3 text-center text-xs text-muted-foreground">
               {template?.name} template · {dark ? "Dark background — check logos and text stay readable." : "Previewed exactly as exported. Links open in a new tab."}
@@ -116,7 +158,7 @@ export function PreviewPanel() {
           </div>
         )}
 
-        <IssueList />
+        <IssueList issues={issues} />
       </div>
 
       {/* Export bar */}
@@ -173,8 +215,7 @@ function EmailMock({ dark, children }: { dark: boolean; children: React.ReactNod
   );
 }
 
-function IssueList() {
-  const { issues } = useEditor();
+function IssueList({ issues }: { issues: Issue[] }) {
   if (!issues.length) {
     return (
       <div className="mx-auto mt-4 flex max-w-3xl items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-400">

@@ -16,6 +16,8 @@ interface SignatureFrameProps {
    */
   virtualWidth?: number;
   interactive?: boolean;
+  /** Called with the src of every image that failed to load (an empty list once all are fine). */
+  onBrokenImages?: (srcs: string[]) => void;
 }
 
 interface Size {
@@ -56,6 +58,7 @@ export function SignatureFrame({
   className,
   virtualWidth,
   interactive = true,
+  onBrokenImages,
 }: SignatureFrameProps) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -74,6 +77,12 @@ export function SignatureFrame({
   const appliedRef = useRef<Rendered>({ html, background, padding });
   /** Bumped on every sync so callbacks from an older render ignore themselves. */
   const genRef = useRef(0);
+  const brokenCbRef = useRef(onBrokenImages);
+  /** null until the first report, so a remounted frame always reports its current state. */
+  const brokenKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    brokenCbRef.current = onBrokenImages;
+  }, [onBrokenImages]);
 
   useEffect(() => () => observerRef.current?.disconnect(), []);
 
@@ -124,6 +133,13 @@ export function SignatureFrame({
         const ready = forced || imgs.every((img) => img.complete);
         setContent((prev) => (prev && prev.w === w && prev.h === sh && prev.ready === ready ? prev : { w, h: sh, ready }));
         if (ready) setShown(true);
+      }
+      // A loaded image always has a natural width; a settled one without it failed.
+      const broken = imgs.filter((img) => img.complete && img.naturalWidth === 0).map((img) => img.getAttribute("src") ?? "");
+      const key = broken.join("\n");
+      if (key !== brokenKeyRef.current) {
+        brokenKeyRef.current = key;
+        brokenCbRef.current?.(broken);
       }
     };
     const ro = new ResizeObserver(measure);

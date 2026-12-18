@@ -1,14 +1,15 @@
 "use client";
 
-import { BookOpen, Copy, Eye, LayoutTemplate, Paintbrush, PencilLine, Share2, Sparkles, UserRound } from "lucide-react";
+import { BookOpen, Copy, Eye, LayoutTemplate, Paintbrush, PencilLine, Redo2, Share2, Sparkles, Undo2, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CompatibilityNote, InstallGuide } from "@/components/install-guide";
 import { LogoMark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { DetailsPanel } from "./panels/details-panel";
 import { ExtrasPanel } from "./panels/extras-panel";
@@ -50,6 +51,7 @@ function EditorLayout() {
         </Link>
         <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
         <SavedMenu />
+        <HistoryButtons />
         <div className="ml-auto flex items-center gap-1">
           <InstallDialog />
           <ThemeToggle />
@@ -116,6 +118,56 @@ function EditorLayout() {
           <PreviewPanel />
         </section>
       </main>
+    </div>
+  );
+}
+
+/** Text fields keep their own native undo; everywhere else Ctrl/Cmd+Z undoes editor changes. */
+function isTextField(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement) return true;
+  return target instanceof HTMLInputElement && !["checkbox", "radio", "range", "button", "submit", "color"].includes(target.type);
+}
+
+function HistoryButtons() {
+  const { undo, redo, canUndo, canRedo } = useEditor();
+  // The editor only renders in the browser (ssr: false), so navigator is available here.
+  const [mod] = useState(() => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || isTextField(e.target)) return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if ((key === "z" && e.shiftKey) || (key === "y" && !e.shiftKey)) {
+        e.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
+
+  return (
+    <div className="hidden items-center sm:flex">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="ghost" size="icon-sm" onClick={undo} disabled={!canUndo} aria-label="Undo">
+            <Undo2 />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Undo ({mod}+Z)</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="ghost" size="icon-sm" onClick={redo} disabled={!canRedo} aria-label="Redo">
+            <Redo2 />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Redo ({mod}+Shift+Z)</TooltipContent>
+      </Tooltip>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, FilePlus2, FileUp, FileDown, FolderOpen, Pencil, Save, SaveAll, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -60,6 +60,23 @@ export function SavedMenu() {
     setDialog(null);
   };
 
+  // Ctrl/Cmd+S saves instead of opening the browser's "Save page" dialog.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (!dialog) handleSave();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const handleNew = () => {
+    store.createNew();
+    toast("Started a new signature", { action: { label: "Undo", onClick: () => store.undo() } });
+  };
+
   const handleDelete = (id: string) => {
     const entry = saved.find((s) => s.id === id);
     if (!entry) return;
@@ -102,7 +119,7 @@ export function SavedMenu() {
             <DropdownMenuItem onSelect={() => openDialog({ mode: "save-as", initial: `${activeName} copy` })}>
               <SaveAll /> Save as new…
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => store.createNew()}>
+            <DropdownMenuItem onSelect={handleNew}>
               <FilePlus2 /> New signature
             </DropdownMenuItem>
             <DropdownMenuSeparator />

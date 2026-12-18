@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from "react";
 import { createDefaultConfig, normalizeConfig } from "@/lib/signature/defaults";
 import { renderPlainText, renderSignature } from "@/lib/signature/render";
 import { loadDraft, loadSaved, newId, saveDraft, storeSaved } from "@/lib/signature/storage";
@@ -20,6 +20,11 @@ interface EditorStore {
   updateSocial: (network: SocialNetwork, patch: Partial<SocialLink>) => void;
   moveSocial: (network: SocialNetwork, direction: -1 | 1) => void;
   replaceConfig: (config: SignatureConfig) => void;
+
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
 
   saved: SavedSignature[];
   activeId: string | null;
@@ -44,6 +49,62 @@ export function useEditor(): EditorStore {
   return ctx;
 }
 
+/** Most undo steps kept. */
+const HISTORY_LIMIT = 100;
+/** Edits to the same field closer together than this become one undo step (typing a word). */
+const COALESCE_MS = 800;
+
+interface HistoryState {
+  config: SignatureConfig;
+  past: SignatureConfig[];
+  future: SignatureConfig[];
+  /** Field key and time of the last edit, used to group rapid edits of one field. */
+  lastKey: string | null;
+  lastAt: number;
+}
+
+type HistoryAction =
+  | { type: "change"; recipe: (c: SignatureConfig) => SignatureConfig; key: string | null; at: number }
+  | { type: "undo" }
+  | { type: "redo" };
+
+function historyReducer(state: HistoryState, action: HistoryAction): HistoryState {
+  switch (action.type) {
+    case "change": {
+      const next = action.recipe(state.config);
+      if (next === state.config) return state;
+      const coalesce = action.key !== null && action.key === state.lastKey && action.at - state.lastAt < COALESCE_MS;
+      return {
+        config: next,
+        past: coalesce ? state.past : [...state.past, state.config].slice(-HISTORY_LIMIT),
+        future: [],
+        lastKey: action.key,
+        lastAt: action.at,
+      };
+    }
+    case "undo": {
+      if (!state.past.length) return state;
+      return {
+        config: state.past[state.past.length - 1],
+        past: state.past.slice(0, -1),
+        future: [state.config, ...state.future],
+        lastKey: null,
+        lastAt: 0,
+      };
+    }
+    case "redo": {
+      if (!state.future.length) return state;
+      return {
+        config: state.future[0],
+        past: [...state.past, state.config],
+        future: state.future.slice(1),
+        lastKey: null,
+        lastAt: 0,
+      };
+    }
+  }
+}
+
 /** Initial state is read synchronously — this provider only ever renders on the client (ssr: false). */
 function initialState() {
   const draft = loadDraft();
@@ -55,7 +116,20 @@ function initialState() {
 
 export function EditorProvider({ children }: { children: React.ReactNode }) {
   const [initial] = useState(initialState);
-  const [config, setConfig] = useState<SignatureConfig>(initial.config);
+  const [history, dispatch] = useReducer(historyReducer, {
+    config: initial.config,
+    past: [],
+    future: [],
+    lastKey: null,
+    lastAt: 0,
+  });
+  const config = history.config;
+  /** Every config change goes through here so it can be undone. */
+  const change = useCallback((recipe: (c: SignatureConfig) => SignatureConfig, key: string | null = null) => {
+    dispatch({ type: "change", recipe, key, at: Date.now() });
+  }, []);
+  const undo = useCallback(() => dispatch({ type: "undo" }), []);
+  const redo = useCallback(() => dispatch({ type: "redo" }), []);
   const [activeId, setActiveId] = useState<string | null>(initial.activeId);
   const [saved, setSaved] = useState<SavedSignature[]>(loadSaved);
   const [storageOk, setStorageOk] = useState(true);
@@ -75,17 +149,23 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const update = useCallback(<K extends ObjectSection>(section: K, patch: Partial<SignatureConfig[K]>) => {
-    setConfig((c) => ({ ...c, [section]: { ...c[section], ...patch } }));
-  }, []);
+    change((c) => ({ ...c, [section]: { ...c[section], ...patch } }), `${section}:${Object.keys(patch).join(",")}`);
+  }, [change]);
 
-  const setTemplate = useCallback((id: TemplateId) => setConfig((c) => ({ ...c, templateId: id })), []);
+  const setTemplate = useCallback(
+    (id: TemplateId) => change((c) => (c.templateId === id ? c : { ...c, templateId: id })),
+    [change],
+  );
 
   const updateSocial = useCallback((network: SocialNetwork, patch: Partial<SocialLink>) => {
-    setConfig((c) => ({ ...c, socials: c.socials.map((s) => (s.network === network ? { ...s, ...patch } : s)) }));
-  }, []);
+    change(
+      (c) => ({ ...c, socials: c.socials.map((s) => (s.network === network ? { ...s, ...patch } : s)) }),
+      `social:${network}:${Object.keys(patch).join(",")}`,
+    );
+  }, [change]);
 
   const moveSocial = useCallback((network: SocialNetwork, direction: -1 | 1) => {
-    setConfig((c) => {
+    change((c) => {
       const i = c.socials.findIndex((s) => s.network === network);
       const j = i + direction;
       if (i < 0 || j < 0 || j >= c.socials.length) return c;
@@ -93,9 +173,9 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
       [socials[i], socials[j]] = [socials[j], socials[i]];
       return { ...c, socials };
     });
-  }, []);
+  }, [change]);
 
-  const replaceConfig = useCallback((next: SignatureConfig) => setConfig(normalizeConfig(next)), []);
+  const replaceConfig = useCallback((next: SignatureConfig) => change(() => normalizeConfig(next)), [change]);
 
   const active = saved.find((s) => s.id === activeId) ?? null;
   const activeName = active?.name ?? (config.details.fullName.trim() ? `${config.details.fullName.trim()}` : "Untitled signature");
@@ -129,10 +209,10 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
     (id: string) => {
       const entry = saved.find((s) => s.id === id);
       if (!entry) return;
-      setConfig(entry.config);
+      change(() => entry.config);
       setActiveId(id);
     },
-    [saved],
+    [saved, change],
   );
 
   const remove = useCallback(
@@ -158,18 +238,18 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
   );
 
   const createNew = useCallback(() => {
-    setConfig(createDefaultConfig());
+    change(() => createDefaultConfig());
     setActiveId(null);
-  }, []);
+  }, [change]);
 
   const importConfig = useCallback(
     (next: SignatureConfig, name: string) => {
       const entry: SavedSignature = { id: newId(), name, updatedAt: new Date().toISOString(), config: next };
-      setConfig(next);
+      change(() => next);
       persist([entry, ...saved]);
       setActiveId(entry.id);
     },
-    [saved, persist],
+    [saved, persist, change],
   );
 
   const html = useMemo(() => renderSignature(config), [config]);
@@ -186,6 +266,10 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
     updateSocial,
     moveSocial,
     replaceConfig,
+    undo,
+    redo,
+    canUndo: history.past.length > 0,
+    canRedo: history.future.length > 0,
     saved,
     activeId,
     activeName,

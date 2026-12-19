@@ -134,6 +134,21 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
   const [saved, setSaved] = useState<SavedSignature[]>(loadSaved);
   const [storageOk, setStorageOk] = useState(true);
 
+  // Another tab changed the saved list: take it, or the next save here would write this tab's old list over it.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key === "signaturestudio:saved:v1") setSaved(loadSaved());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  // The ?template= of a link from the home page is used once: left in the address, every reload put that
+  // template back over the one chosen since.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("template")) window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, []);
+
   // Autosave the working draft (debounced).
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -225,9 +240,12 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
 
   const restore = useCallback(
     (entry: SavedSignature) => {
-      if (!saved.some((s) => s.id === entry.id)) persist([entry, ...saved]);
+      // Read from storage, not from `saved`: the Undo button of the delete toast holds the list from before the
+      // delete, which still had the entry, so Undo used to do nothing.
+      const current = loadSaved();
+      if (!current.some((s) => s.id === entry.id)) persist([entry, ...current]);
     },
-    [saved, persist],
+    [persist],
   );
 
   const rename = useCallback(

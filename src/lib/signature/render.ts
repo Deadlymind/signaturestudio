@@ -46,14 +46,22 @@ export function safeLink(raw: string): string {
 
 /** Image URLs must be absolute http(s). Anything else (data:, file:, relative) is dropped. */
 export function safeImage(raw: string): string {
-  const url = raw.trim();
+  // A space or an apostrophe in the address is encoded instead of making the picture vanish without a word.
+  const url = raw.trim().replace(/ /g, "%20").replace(/'/g, "%27");
   if (!/^https?:\/\/[^\s"'<>]+$/i.test(url)) return "";
   return url;
 }
 
 export function telHref(phone: string): string {
-  const digits = phone.replace(/[^\d+]/g, "");
-  return digits ? `tel:${digits}` : "";
+  // "ext. 12" is an extension, not more digits to dial, and the "(0)" in "+44 (0)20" is not dialled from abroad.
+  const [main = "", ext] = phone.split(/\s*(?:ext\.?|extension|x|#)\s*(?=\d)/i);
+  const digits = main
+    .replace(/^(\s*\+[\d\s]*)\(0\)/, "$1")
+    .replace(/[^\d+]/g, "")
+    .replace(/(?!^)\+/g, "");
+  if (!digits) return "";
+  const extension = ext?.replace(/\D/g, "");
+  return `tel:${digits}${extension ? `;ext=${extension}` : ""}`;
 }
 
 export function whatsappHref(number: string, message: string): string {
@@ -281,6 +289,12 @@ function contactsStacked(x: Ctx, items = contactItems(x.c), align: Alignment = "
 }
 
 /** All contacts on one wrapping line, separated by an accent divider. */
+/** The contact line in its span, or nothing when every contact field is empty (an empty span left a blank row). */
+function contactsRow(x: Ctx): string {
+  const inner = contactsInline(x);
+  return inner ? `<span style="${ts(x)}">${inner}</span>` : "";
+}
+
 function contactsInline(x: Ctx, items = contactItems(x.c), color = x.text): string {
   if (!items.length) return "";
   const sep = `<span style="${ts(x, { color: x.accent })}">&nbsp;&nbsp;|&nbsp;&nbsp;</span>`;
@@ -439,7 +453,7 @@ const templates: Record<TemplateId, TemplateFn> = {
       x,
       [
         identity(x, { align: x.align, combined: true }),
-        `<span style="${ts(x)}">${contactsInline(x)}</span>`,
+        contactsRow(x),
         socials(x, x.align),
         buttons(x, x.align),
       ],
@@ -466,7 +480,7 @@ const templates: Record<TemplateId, TemplateFn> = {
       [
         photo(x),
         identity(x, { align: "center", companyColor: x.accent }),
-        `<span style="${ts(x)}">${contactsInline(x)}</span>`,
+        contactsRow(x),
         socials(x, "center"),
         buttons(x, "center"),
         logo(x, Math.min(x.s.logoWidth, 100)),
@@ -506,7 +520,7 @@ const templates: Record<TemplateId, TemplateFn> = {
     return table(
       `<tr><td colspan="2" bgcolor="${x.accent}" style="background-color:${x.accent};height:5px;font-size:0;line-height:0;">&nbsp;</td></tr>` +
         `<tr><td valign="middle" style="padding:${x.gap + 4}px ${x.colGap}px 0 0;">${left}</td><td valign="middle" align="right" style="padding:${x.gap + 4}px 0 0 0;">${lg}</td></tr>` +
-        `<tr><td colspan="2" style="padding:${x.gap + 2}px 0 0 0;">${stack(x, [`<span style="${ts(x)}">${contactsInline(x)}</span>`, socials(x), buttons(x)], x.gap)}</td></tr>`,
+        `<tr><td colspan="2" style="padding:${x.gap + 2}px 0 0 0;">${stack(x, [contactsRow(x), socials(x), buttons(x)], x.gap)}</td></tr>`,
     );
   },
 
@@ -582,8 +596,9 @@ export function renderPlainText(config: SignatureConfig): string {
   }
   const s = socialLinks(config);
   if (s.length) lines.push(s.map((x) => `${x.meta.short}: ${x.href}`).join(" | "));
-  if (config.cta.enabled && safeLink(config.cta.url)) lines.push(`${config.cta.text}: ${safeLink(config.cta.url)}`);
-  if (config.meeting.enabled && safeLink(config.meeting.url)) lines.push(`${config.meeting.text}: ${safeLink(config.meeting.url)}`);
+  // As in the HTML version: a button without a label is left out.
+  if (config.cta.enabled && config.cta.text.trim() && safeLink(config.cta.url)) lines.push(`${config.cta.text.trim()}: ${safeLink(config.cta.url)}`);
+  if (config.meeting.enabled && config.meeting.text.trim() && safeLink(config.meeting.url)) lines.push(`${config.meeting.text.trim()}: ${safeLink(config.meeting.url)}`);
   if (config.disclaimer.enabled && config.disclaimer.text.trim()) lines.push("", config.disclaimer.text.trim());
   return `--\n${lines.join("\n")}`;
 }

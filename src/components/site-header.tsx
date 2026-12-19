@@ -14,7 +14,7 @@ const NAV = [
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-transparent bg-background/80 backdrop-blur-lg supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {NAV.map((n) => (
@@ -25,9 +25,14 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
           <ThemeToggle />
+          {/* On a narrow phone the full label does not fit beside the logo,
+              so it shortens to "Create"; the link keeps its full name. */}
           <Button asChild>
-            <Link href="/editor">
-              Create signature <ArrowRight />
+            <Link href="/editor" aria-label="Create signature">
+              <span>
+                Create<span className="max-[419px]:hidden"> signature</span>
+              </span>
+              <ArrowRight className="max-[419px]:hidden" />
             </Link>
           </Button>
         </div>

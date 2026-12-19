@@ -60,6 +60,7 @@ export function SiteFooter() {
             <li><Link className="hover:text-foreground" href="/guides">Installation guides</Link></li>
             <li><Link className="hover:text-foreground" href="/guides#compatibility">Email compatibility</Link></li>
             <li><Link className="hover:text-foreground" href="/#faq">FAQ</Link></li>
+            <li><a className="hover:text-foreground" href="https://deadlymind.com/loadout">More free tools</a></li>
           </ul>
         </div>
       </div>

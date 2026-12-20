@@ -64,7 +64,11 @@ export function analyzeConfig(c: SignatureConfig, htmlLength?: number): Issue[] 
 
   if (c.cta.enabled && !safeLink(c.cta.url)) issues.push({ level: "warning", field: "cta", message: "Call-to-action button needs a valid link — it is hidden until then." });
   if (c.meeting.enabled && !safeLink(c.meeting.url)) issues.push({ level: "warning", field: "meeting", message: "Meeting booking link is not valid — it is hidden until then." });
-  if (c.whatsapp.enabled && c.whatsapp.number.replace(/\D/g, "").length < 7) {
+  const wa = c.whatsapp.number
+    .replace(/^(\s*\+[\d\s]*)\(0\)/, "$1")
+    .replace(/\D/g, "")
+    .replace(/^00/, "");
+  if (c.whatsapp.enabled && (wa.length < 7 || wa.startsWith("0"))) {
     issues.push({ level: "warning", field: "whatsapp", message: "WhatsApp needs a full number in international format (country code, no leading zeros)." });
   }
 

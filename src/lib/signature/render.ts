@@ -35,12 +35,16 @@ export function safeLink(raw: string): string {
   const url = raw.trim();
   if (!url) return "";
   if (/^(https?:|mailto:|tel:)/i.test(url)) {
-    return /[\s<>"']/.test(url) ? encodeURI(url).replace(/"/g, "%22").replace(/'/g, "%27") : url;
+    if (/^(https?:\/*|mailto:|tel:)$/i.test(url)) return ""; // only the scheme, nothing to open
+    // encodeURI turns an existing "%20" into "%2520": put those escapes back.
+    return /[\s<>"']/.test(url)
+      ? encodeURI(url).replace(/%25(?=[0-9a-f]{2})/gi, "%").replace(/"/g, "%22").replace(/'/g, "%27")
+      : url;
   }
   if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return ""; // javascript:, data:, file:, etc.
   if (url.startsWith("//")) return `https:${url}`;
   // Bare domain like "example.com/path"
-  if (/^[^\s/]+\.[^\s/]+/.test(url)) return `https://${url.replace(/["'<>\s]/g, "")}`;
+  if (/^[^\s/@]+\.[^\s/]+/.test(url)) return `https://${url.replace(/["'<>\s]/g, "")}`;
   return "";
 }
 
@@ -54,18 +58,27 @@ export function safeImage(raw: string): string {
 
 export function telHref(phone: string): string {
   // "ext. 12" is an extension, not more digits to dial, and the "(0)" in "+44 (0)20" is not dialled from abroad.
-  const [main = "", ext] = phone.split(/\s*(?:ext\.?|extension|x|#)\s*(?=\d)/i);
-  const digits = main
+  // The mark must not follow a letter: the "x" of "Fax 020 7946 0958" is not an extension.
+  const mark = /(^|[^a-z])\s*(?:ext\.?|extension|x|#)\s*(?=\d)/i.exec(phone);
+  const main = mark ? phone.slice(0, mark.index + mark[1].length) : phone;
+  const ext = mark ? phone.slice(mark.index + mark[0].length) : undefined;
+  let digits = main
     .replace(/^(\s*\+[\d\s]*)\(0\)/, "$1")
     .replace(/[^\d+]/g, "")
-    .replace(/(?!^)\+/g, "");
+    .replace(/(?!^)\+.*$/, ""); // a second "+" starts a second number
+  // No number has more than 15 digits: "A, B" without "+" keeps the first.
+  if (digits.replace("+", "").length > 15) digits = main.split(/[/,;|]|\bor\b/i)[0].replace(/[^\d+]/g, "");
   if (!digits) return "";
-  const extension = ext?.replace(/\D/g, "");
+  const extension = ext?.match(/^\d+/)?.[0];
   return `tel:${digits}${extension ? `;ext=${extension}` : ""}`;
 }
 
 export function whatsappHref(number: string, message: string): string {
-  const digits = number.replace(/\D/g, "");
+  // wa.me wants the country code first: no "(0)", no "00" prefix.
+  const digits = number
+    .replace(/^(\s*\+[\d\s]*)\(0\)/, "$1")
+    .replace(/\D/g, "")
+    .replace(/^00/, "");
   if (!digits) return "";
   const text = message.trim() ? `?text=${encodeURIComponent(message.trim())}` : "";
   return `https://wa.me/${digits}${text}`;
@@ -236,7 +249,7 @@ export function contactItems(c: SignatureConfig): ContactItem[] {
   const items: ContactItem[] = [];
   if (d.phone.trim()) items.push({ key: "phone", word: "Phone", letter: "T", text: d.phone.trim(), href: telHref(d.phone) });
   if (d.mobile.trim()) items.push({ key: "mobile", word: "Mobile", letter: "M", text: d.mobile.trim(), href: telHref(d.mobile) });
-  if (d.email.trim()) items.push({ key: "email", word: "Email", letter: "E", text: d.email.trim(), href: `mailto:${d.email.trim().replace(/[\s"'<>]/g, "")}` });
+  if (d.email.trim()) items.push({ key: "email", word: "Email", letter: "E", text: d.email.trim(), href: `mailto:${d.email.trim().replace(/[\s"<>]/g, "").replace(/'/g, "%27")}` });
   const web = safeLink(d.website);
   if (web) items.push({ key: "website", word: "Web", letter: "W", text: displayUrl(d.website.trim()), href: web });
   if (c.whatsapp.enabled) {
@@ -556,9 +569,11 @@ const templates: Record<TemplateId, TemplateFn> = {
     ].filter(Boolean);
     const line1 = parts.join(`<span style="${ts(x, { color: x.accent })}">&nbsp;&nbsp;|&nbsp;&nbsp;</span>`);
     const sx = { ...x, s: { ...x.s, socialIconSize: Math.min(x.s.socialIconSize, 18) } };
+    // No contact details, no row: an empty span left a blank line.
+    const contacts = contactsInline({ ...x, fs: Math.max(10, x.fs - 1) });
     return stack(
       x,
-      [line1, `<span style="${ts(x, { size: Math.max(10, x.fs - 1) })}">${contactsInline({ ...x, fs: Math.max(10, x.fs - 1) })}</span>`, socials(sx, x.align), buttons(x, x.align)],
+      [line1, contacts && `<span style="${ts(x, { size: Math.max(10, x.fs - 1) })}">${contacts}</span>`, socials(sx, x.align), buttons(x, x.align)],
       x.lineGap + 3,
       x.align,
     );

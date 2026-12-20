@@ -104,7 +104,8 @@ const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !
 const str = (v: unknown, fallback: string, max = 2000): string =>
   // The cut must not fall inside an emoji: half of one makes encodeURIComponent throw, which crashed the
   // editor on every load.
-  typeof v === "string" ? v.slice(0, max).replace(/[\uD800-\uDBFF]$/, "") : fallback;
+  // A lone surrogate anywhere (not only at the cut) makes encodeURIComponent throw as well.
+  typeof v === "string" ? v.slice(0, max).replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, "$1") : fallback;
 const bool = (v: unknown, fallback: boolean): boolean => (typeof v === "boolean" ? v : fallback);
 const num = (v: unknown, fallback: number, min: number, max: number): number => {
   const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;

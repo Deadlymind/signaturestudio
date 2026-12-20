@@ -1,5 +1,7 @@
 # SignatureStudio
 
+**Live site: [signaturestudio.deadlymind.com](https://signaturestudio.deadlymind.com)**
+
 A free, browser-only professional email signature generator for individuals, freelancers and businesses.
 
 - 10 templates (corporate, minimalist, modern) with live preview

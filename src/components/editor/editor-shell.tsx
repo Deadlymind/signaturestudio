@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageMenu } from "../../app/language";
 import { BookOpen, Copy, Eye, LayoutTemplate, Paintbrush, PencilLine, Redo2, Share2, Sparkles, Undo2, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -54,6 +55,8 @@ function EditorLayout() {
         <HistoryButtons />
         <div className="ml-auto flex items-center gap-1">
           <InstallDialog />
+          <LanguageMenu />
+
           <ThemeToggle />
           <Button onClick={copySignature} className="hidden sm:inline-flex">
             <Copy /> Copy signature

@@ -1,3 +1,4 @@
+import { LanguageMenu } from "../app/language";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/logo";
@@ -24,6 +25,8 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
+          <LanguageMenu />
+
           <ThemeToggle />
           {/* On a narrow phone the full label does not fit beside the logo,
               so it shortens to "Create"; the link keeps its full name. */}

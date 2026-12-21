@@ -54,7 +54,7 @@ export default function GuidesPage() {
           </p>
           <div className="mt-6 overflow-x-auto rounded-xl border">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50 text-left">
+              <thead className="bg-muted/50 text-start">
                 <tr>
                   <th className="px-4 py-3 font-medium">Feature</th>
                   {INSTALL_GUIDES.map((g) => (
@@ -82,7 +82,7 @@ export default function GuidesPage() {
             <CompatibilityNote />
           </div>
           <h3 className="mt-10 text-lg font-semibold">Image checklist</h3>
-          <ul className="mt-3 grid list-disc gap-2 pl-5 text-sm text-muted-foreground">
+          <ul className="mt-3 grid list-disc gap-2 ps-5 text-sm text-muted-foreground">
             <li>Host images publicly and use the direct image URL (it should open just the image in a browser tab).</li>
             <li>Use https:// — insecure http:// images are blocked by many clients.</li>
             <li>Use PNG or JPG. Avoid SVG, WebP and base64 data URIs.</li>
@@ -98,7 +98,7 @@ export default function GuidesPage() {
           </div>
           <Button asChild>
             <Link href="/editor">
-              Open the editor <ArrowRight />
+              Open the editor <ArrowRight className="rtl:rotate-180" />
             </Link>
           </Button>
         </div>

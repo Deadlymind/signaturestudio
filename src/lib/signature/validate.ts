@@ -1,4 +1,5 @@
 import { NETWORKS } from "./constants";
+import { locale, t } from "@/i18n";
 import { safeLink } from "./render";
 import type { SignatureConfig } from "./types";
 
@@ -76,8 +77,11 @@ export function analyzeConfig(c: SignatureConfig, htmlLength?: number): Issue[] 
     issues.push({
       level: "warning",
       field: "size",
-      message: `Signature HTML is ${htmlLength.toLocaleString()} characters. Gmail rejects signatures over ${GMAIL_SIGNATURE_LIMIT.toLocaleString()}. Disable a few sections or social icons.`,
+      message: t("Signature HTML is {size} characters. Gmail rejects signatures over {limit}. Disable a few sections or social icons.", {
+        size: htmlLength.toLocaleString(locale()),
+        limit: GMAIL_SIGNATURE_LIMIT.toLocaleString(locale()),
+      }),
     });
   }
-  return issues;
+  return issues.map((issue) => issue.field === "size" ? issue : { ...issue, message: t(issue.message) });
 }

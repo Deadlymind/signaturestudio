@@ -53,7 +53,7 @@ function EditorLayout() {
         <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
         <SavedMenu />
         <HistoryButtons />
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ms-auto flex items-center gap-1">
           <InstallDialog />
           <LanguageMenu />
 
@@ -95,12 +95,12 @@ function EditorLayout() {
       </div>
 
       <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(380px,460px)_1fr]">
-        <aside className={cn("min-h-0 flex-col border-r lg:flex", mobileView === "edit" ? "flex" : "hidden")} aria-label="Signature settings">
+        <aside className={cn("min-h-0 flex-col border-e lg:flex", mobileView === "edit" ? "flex" : "hidden")} aria-label="Signature settings">
           <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-0">
             <div className="shrink-0 border-b px-3 py-2.5">
               <TabsList className="grid h-auto w-full grid-cols-5">
                 {TABS.map((t) => (
-                  <TabsTrigger key={t.id} value={t.id} className="flex-col gap-0.5 py-1.5 text-[11px] data-[state=active]:text-primary dark:data-[state=active]:bg-primary/15 dark:data-[state=active]:text-primary">
+                  <TabsTrigger key={t.id} value={t.id} className="h-auto min-w-0 flex-col gap-0.5 whitespace-normal [overflow-wrap:anywhere] py-1.5 text-[11px] data-[state=active]:text-primary dark:data-[state=active]:bg-primary/15 dark:data-[state=active]:text-primary">
                     <t.icon className="size-4" />
                     {t.label}
                   </TabsTrigger>
@@ -161,7 +161,7 @@ function HistoryButtons() {
             <Undo2 />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Undo ({mod}+Z)</TooltipContent>
+        <TooltipContent>Undo <bdi dir="ltr">({mod}+Z)</bdi></TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger asChild>
@@ -169,7 +169,7 @@ function HistoryButtons() {
             <Redo2 />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Redo ({mod}+Shift+Z)</TooltipContent>
+        <TooltipContent>Redo <bdi dir="ltr">({mod}+Shift+Z)</bdi></TooltipContent>
       </Tooltip>
     </div>
   );
@@ -179,9 +179,9 @@ function InstallDialog() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-1.5">
+        <Button variant="ghost" size="sm" aria-label="Install guide" className="gap-1.5">
           <BookOpen className="size-4" />
-          <span className="hidden md:inline">Install guide</span>
+          <span className="hidden lg:inline">Install guide</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">

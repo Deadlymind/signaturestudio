@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { SignatureFrame } from "@/components/signature-frame";
-import { createDefaultConfig } from "@/lib/signature/defaults";
+import { displayConfig, freshSample } from "@/lib/signature/sample";
+import { useLocale } from "@/use-locale";
 import { renderSignature } from "@/lib/signature/render";
 import { ACCENT_PRESETS, TEMPLATES } from "@/lib/signature/constants";
 import type { TemplateId } from "@/lib/signature/types";
@@ -13,15 +14,16 @@ const DEMO_COLORS = ACCENT_PRESETS.slice(0, 6);
 
 /** A small live demo: switch template and accent colour, preview updates instantly. */
 export function HeroDemo() {
+  const lang = useLocale();
   const [templateId, setTemplateId] = useState<TemplateId>("classic");
   const [accent, setAccent] = useState(DEMO_COLORS[0]);
   const html = useMemo(() => {
-    const c = createDefaultConfig();
+    const c = displayConfig(freshSample(), lang);
     c.meeting.enabled = true;
     c.meeting.url = "https://cal.com/avery";
     c.style.accentColor = accent;
     return renderSignature(c, templateId);
-  }, [templateId, accent]);
+  }, [templateId, accent, lang]);
 
   return (
     <div className="relative">
@@ -31,7 +33,7 @@ export function HeroDemo() {
           <span className="size-2.5 rounded-full bg-red-400" />
           <span className="size-2.5 rounded-full bg-amber-400" />
           <span className="size-2.5 rounded-full bg-emerald-400" />
-          <span className="ml-3 text-xs font-medium text-neutral-400">Re: Partnership proposal</span>
+          <span className="ms-3 text-xs font-medium text-neutral-400">Re: Partnership proposal</span>
         </div>
         <div className="px-5 pt-4 pb-5">
           <p className="mb-4 text-sm leading-relaxed text-neutral-600" style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>
@@ -58,7 +60,7 @@ export function HeroDemo() {
             </button>
           ))}
         </div>
-        <div className="flex gap-1.5 pr-1" role="group" aria-label="Try an accent colour">
+        <div className="flex gap-1.5 pe-1" role="group" aria-label="Try an accent colour">
           {DEMO_COLORS.map((c) => (
             <button
               key={c}

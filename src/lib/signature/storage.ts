@@ -1,7 +1,10 @@
 import { createDefaultConfig, normalizeConfig } from "./defaults";
-import type { SavedSignature, SignatureConfig } from "./types";
+import { freshSample, restoreSample, sampleKeys, type WorkingConfig } from "./sample";
+import { t } from "@/i18n";
+import type { SavedSignature } from "./types";
 
 const CURRENT_KEY = "signaturestudio:current:v1";
+const SAMPLE_KEY = "signaturestudio:sample-fields:v1";
 const SAVED_KEY = "signaturestudio:saved:v1";
 
 function read(key: string): unknown {
@@ -24,7 +27,7 @@ function write(key: string, value: unknown): boolean {
 }
 
 export interface DraftState {
-  config: SignatureConfig;
+  config: WorkingConfig;
   activeId: string | null;
 }
 
@@ -32,13 +35,22 @@ export function loadDraft(): DraftState {
   const data = read(CURRENT_KEY);
   if (data && typeof data === "object" && "config" in data) {
     const d = data as { config: unknown; activeId?: unknown };
-    return { config: normalizeConfig(d.config), activeId: typeof d.activeId === "string" ? d.activeId : null };
+    const activeId = typeof d.activeId === "string" ? d.activeId : null;
+    const config = normalizeConfig(d.config);
+    const keys = read(SAMPLE_KEY);
+    // Recognize the untouched demo saved by older versions, never individual
+    // matching strings from an edited, imported or named signature.
+    if (keys === null && !activeId && JSON.stringify(config) === JSON.stringify(createDefaultConfig())) {
+      return { config: freshSample(), activeId };
+    }
+    return { config: restoreSample(config, keys), activeId };
   }
-  return { config: createDefaultConfig(), activeId: null };
+  return { config: freshSample(), activeId: null };
 }
 
 export function saveDraft(state: DraftState): boolean {
-  return write(CURRENT_KEY, state);
+  const stored = write(CURRENT_KEY, state);
+  return stored && write(SAMPLE_KEY, state.config[sampleKeys] ?? []);
 }
 
 export function loadSaved(): SavedSignature[] {
@@ -48,7 +60,7 @@ export function loadSaved(): SavedSignature[] {
     .filter((s): s is Record<string, unknown> => typeof s === "object" && s !== null)
     .map((s) => ({
       id: typeof s.id === "string" ? s.id : newId(),
-      name: typeof s.name === "string" && s.name.trim() ? s.name.slice(0, 80) : "Untitled signature",
+      name: typeof s.name === "string" && s.name.trim() ? s.name.slice(0, 80) : t("Untitled signature"),
       updatedAt: typeof s.updatedAt === "string" ? s.updatedAt : new Date(0).toISOString(),
       config: normalizeConfig(s.config),
     }));

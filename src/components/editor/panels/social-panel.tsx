@@ -92,6 +92,7 @@ export function SocialPanel() {
                 {s.enabled && (
                   <Input
                     className="mt-2 h-8 text-xs"
+                    dir="ltr"
                     type="url"
                     value={s.url}
                     placeholder={meta.placeholder}

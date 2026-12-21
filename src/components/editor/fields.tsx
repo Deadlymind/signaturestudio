@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useLocale } from "@/use-locale";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -51,6 +52,7 @@ export function TextField({
         <Textarea
           id={id}
           value={value}
+          dir="auto"
           rows={rows}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
@@ -70,6 +72,7 @@ export function TextField({
             type={type}
             value={value}
             inputMode={inputMode}
+            dir={type === "url" || type === "email" || type === "tel" ? "ltr" : "auto"}
             autoComplete={autoComplete ?? "off"}
             placeholder={placeholder}
             onChange={(e) => onChange(e.target.value)}
@@ -81,7 +84,7 @@ export function TextField({
       )}
       {(error || hint) && (
         <p id={hintId} className={cn("text-xs", error ? "text-destructive" : "text-muted-foreground")}>
-          {error ?? hint}
+          {error ? <span translate="no">{error}</span> : hint}
         </p>
       )}
     </div>
@@ -100,18 +103,20 @@ interface SliderFieldProps {
 
 export function SliderField({ label, value, min, max, step = 1, unit = "px", onChange }: SliderFieldProps) {
   const id = useId();
+  const lang = useLocale();
   return (
     <div className="grid gap-2.5">
       <div className="flex items-center justify-between">
         <Label id={id} className="text-xs font-medium text-muted-foreground">
           {label}
         </Label>
-        <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-foreground">
-          {value}
+        <span dir="ltr" className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-foreground">
+          {value.toLocaleString(lang)}
           {unit}
         </span>
       </div>
       <Slider
+        dir="ltr"
         aria-labelledby={id}
         value={[value]}
         min={min}
@@ -153,7 +158,7 @@ export function ColorField({ label, value, onChange, presets }: ColorFieldProps)
           className="relative size-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border shadow-xs"
           style={{ backgroundColor: value }}
         >
-          <span className="sr-only">Pick {label}</span>
+          <span className="sr-only">{`Pick ${label}`}</span>
           <input
             type="color"
             value={value}
@@ -164,6 +169,7 @@ export function ColorField({ label, value, onChange, presets }: ColorFieldProps)
         <Input
           id={id}
           value={draft}
+          dir="ltr"
           maxLength={7}
           spellCheck={false}
           onChange={(e) => {
@@ -218,10 +224,10 @@ export function SegmentedField<T extends string>({ label, value, options, onChan
         aria-labelledby={id}
         value={value}
         onValueChange={(v) => v && onChange(v as T)}
-        className="w-full"
+        className="w-full items-stretch"
       >
         {options.map((o) => (
-          <ToggleGroupItem key={o.value} value={o.value} title={o.title} aria-label={typeof o.label === "string" ? undefined : o.title} className="flex-1 text-xs">
+          <ToggleGroupItem key={o.value} value={o.value} title={o.title} aria-label={typeof o.label === "string" ? undefined : o.title} className="h-auto min-h-7 min-w-0 flex-1 py-1 text-xs whitespace-normal [overflow-wrap:anywhere]">
             {o.label}
           </ToggleGroupItem>
         ))}

@@ -12,7 +12,8 @@ import type {
 
 export const SAMPLE_PHOTO = "https://randomuser.me/api/portraits/women/44.jpg";
 export const SAMPLE_LOGO = "https://placehold.co/360x100/0F172A/FFFFFF/png?text=NORTHWIND&font=montserrat";
-export const SAMPLE_BANNER = "https://placehold.co/1200x300/2563EB/FFFFFF/png?text=Spring+Launch+%E2%80%94+Save+20%25&font=montserrat";
+// Email clients need an absolute HTTPS image URL, even in an exported file.
+export const SAMPLE_BANNER = "https://signaturestudio.deadlymind.com/locales/banner-en.png";
 
 export function createDefaultConfig(): SignatureConfig {
   const enabledByDefault: SocialNetwork[] = ["linkedin", "x", "instagram"];
@@ -119,8 +120,7 @@ const color = (v: unknown, fallback: string): string =>
 
 const TEMPLATE_IDS = TEMPLATES.map((t) => t.id) as readonly TemplateId[];
 
-export function normalizeConfig(input: unknown): SignatureConfig {
-  const d = createDefaultConfig();
+export function normalizeConfig(input: unknown, d = createDefaultConfig()): SignatureConfig {
   if (!isObj(input)) return d;
 
   const details = isObj(input.details) ? input.details : {};

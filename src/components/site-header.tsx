@@ -16,15 +16,15 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-transparent bg-background/80 backdrop-blur-lg supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
-        <Logo />
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <Logo className="max-[480px]:[&>span]:hidden" />
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
               {n.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ms-auto flex items-center gap-1.5">
           <LanguageMenu />
 
           <ThemeToggle />
@@ -32,10 +32,9 @@ export function SiteHeader() {
               so it shortens to "Create"; the link keeps its full name. */}
           <Button asChild>
             <Link href="/editor" aria-label="Create signature">
-              <span>
-                Create<span className="max-[419px]:hidden"> signature</span>
-              </span>
-              <ArrowRight className="max-[419px]:hidden" />
+              <span className="hidden sm:inline">Create signature</span>
+              <span className="sm:hidden">Create</span>
+              <ArrowRight className="hidden rtl:rotate-180 sm:block" />
             </Link>
           </Button>
         </div>

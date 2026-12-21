@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { renderDocument } from "@/lib/signature/render";
 import { cn } from "@/lib/utils";
+import { rtl, t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 
 interface SignatureFrameProps {
   html: string;
@@ -37,6 +39,8 @@ function snap(value: number): number {
 }
 
 interface Rendered {
+  lang: string;
+  title: string;
   html: string;
   background: string;
   padding: number;
@@ -60,6 +64,8 @@ export function SignatureFrame({
   interactive = true,
   onBrokenImages,
 }: SignatureFrameProps) {
+  const lang = useLocale();
+  const frameTitle = t(title);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const observerRef = useRef<ResizeObserver | null>(null);
@@ -72,9 +78,9 @@ export function SignatureFrame({
   const [shown, setShown] = useState(false);
 
   // Initial document only — never changes, so the iframe never reloads.
-  const [doc] = useState(() => renderDocument(html, { background, padding, title }));
-  const latestRef = useRef<Rendered>({ html, background, padding });
-  const appliedRef = useRef<Rendered>({ html, background, padding });
+  const [doc] = useState(() => renderDocument(html, { background, padding, title: frameTitle }));
+  const latestRef = useRef<Rendered>({ html, background, padding, lang, title: frameTitle });
+  const appliedRef = useRef<Rendered>({ html, background, padding, lang, title: frameTitle });
   /** Bumped on every sync so callbacks from an older render ignore themselves. */
   const genRef = useRef(0);
   const brokenCbRef = useRef(onBrokenImages);
@@ -110,6 +116,11 @@ export function SignatureFrame({
     // Swap in the latest signature without reloading the document.
     const next = latestRef.current;
     const applied = appliedRef.current;
+    if (next.lang !== applied.lang) {
+      d.documentElement.lang = next.lang;
+      d.documentElement.dir = rtl() ? "rtl" : "ltr";
+    }
+    if (next.title !== applied.title) d.title = next.title;
     if (next.html !== applied.html) body.innerHTML = `\n${next.html}\n`;
     if (next.background !== applied.background) body.style.backgroundColor = next.background;
     if (next.padding !== applied.padding) body.style.padding = `${next.padding}px`;
@@ -173,9 +184,9 @@ export function SignatureFrame({
 
   // Push every change into the already-loaded document (or queue it until the load event).
   useEffect(() => {
-    latestRef.current = { html, background, padding };
+    latestRef.current = { html, background, padding, lang, title: frameTitle };
     sync();
-  }, [html, background, padding, sync]);
+  }, [html, background, padding, lang, frameTitle, sync]);
 
   // Contain-fit (thumbnails): scale the signature, not the whole virtual page, into the box and center it.
   const cw = Math.min(content?.w ?? virtualWidth ?? 0, virtualWidth ?? 0);
@@ -202,7 +213,8 @@ export function SignatureFrame({
       <div className={className}>
         <iframe
           ref={frameRef}
-          title={title}
+          translate="no"
+          title={frameTitle}
           srcDoc={doc}
           sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
           tabIndex={interactive ? undefined : -1}
@@ -218,7 +230,8 @@ export function SignatureFrame({
     <div ref={boxRef} className={cn("relative overflow-hidden", className)} style={{ backgroundColor: background }}>
       <iframe
         ref={frameRef}
-        title={title}
+        translate="no"
+        title={frameTitle}
         srcDoc={doc}
         scrolling="no"
         sandbox="allow-same-origin"

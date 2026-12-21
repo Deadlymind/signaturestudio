@@ -18,7 +18,7 @@ export const INSTALL_GUIDES: Guide[] = [
       <>In SignatureStudio, click <strong>Copy signature</strong>.</>,
       <>Open Gmail in a browser, click the <strong>gear icon</strong> → <strong>See all settings</strong>.</>,
       <>On the <strong>General</strong> tab, scroll to <strong>Signature</strong> and click <strong>Create new</strong>. Give it a name.</>,
-      <>Click inside the signature box and paste with <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>⌘</kbd>+<kbd>V</kbd> on Mac).</>,
+      <>Click inside the signature box and paste with <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>V</kbd></bdi> (<bdi dir="ltr"><kbd>⌘</kbd>+<kbd>V</kbd></bdi> on Mac).</>,
       <>Under <strong>Signature defaults</strong>, choose it for new emails and replies.</>,
       <>Scroll to the bottom and click <strong>Save Changes</strong>.</>,
     ],
@@ -37,7 +37,7 @@ export const INSTALL_GUIDES: Guide[] = [
       <><strong>New Outlook / Outlook on the web:</strong> Settings (gear) → <strong>Accounts</strong> → <strong>Signatures</strong> → <strong>+ New signature</strong>.</>,
       <><strong>Classic Outlook for Windows:</strong> File → Options → <strong>Mail</strong> → <strong>Signatures…</strong> → <strong>New</strong>.</>,
       <><strong>Outlook for Mac:</strong> Outlook → Settings → <strong>Signatures</strong> → <strong>+</strong>.</>,
-      <>Paste into the editor with <kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>⌘</kbd>+<kbd>V</kbd>, set it as the default for new messages and replies, then <strong>Save</strong>.</>,
+      <>Paste into the editor with <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>V</kbd></bdi> / <bdi dir="ltr"><kbd>⌘</kbd>+<kbd>V</kbd></bdi>, set it as the default for new messages and replies, then <strong>Save</strong>.</>,
     ],
     notes: [
       "Outlook for Windows uses Microsoft Word to render email: rounded corners are shown square and some spacing may differ slightly. The layout stays intact because it is built from tables.",
@@ -53,7 +53,7 @@ export const INSTALL_GUIDES: Guide[] = [
       <>In Mail, go to <strong>Mail → Settings → Signatures</strong>.</>,
       <>Select your account and click <strong>+</strong> to create a new signature.</>,
       <><strong>Uncheck</strong> “Always match my default message font” — otherwise Mail overrides your fonts.</>,
-      <>Click into the preview area on the right, select the placeholder text and paste with <kbd>⌘</kbd>+<kbd>V</kbd>.</>,
+      <>Click into the preview area on the right, select the placeholder text and paste with <bdi dir="ltr"><kbd>⌘</kbd>+<kbd>V</kbd></bdi>.</>,
       <>Close settings and choose the signature in the <strong>Choose Signature</strong> menu of each account.</>,
     ],
     notes: [

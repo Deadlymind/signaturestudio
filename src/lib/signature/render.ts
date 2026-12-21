@@ -17,6 +17,7 @@
  *  - Output is compact to stay below Gmail's 10,000 character signature limit.
  */
 import { CONTACT_ICONS, NETWORKS, WHATSAPP_BRAND, iconUrl } from "./constants";
+import { locale, rtl, t } from "@/i18n";
 import type { Alignment, SignatureConfig, SignatureDetails, SignatureStyle, TemplateId } from "./types";
 
 /* ------------------------------------------------------------------ utils */
@@ -167,6 +168,10 @@ function table(inner: string, opts: { style?: string; attrs?: string } = {}): st
 
 const alignAttr = (a: Alignment) => (a === "left" ? "" : ` align="${a}"`);
 const tableAlign = (a: Alignment) => (a === "center" ? ` align="center"` : "");
+const endPadding = (gap: number, bottom = 0) =>
+  rtl() ? `0 0 ${bottom}px ${gap}px` : `0 ${gap}px ${bottom}px 0`;
+const startSide = () => rtl() ? "right" : "left";
+const startPadding = (gap: number) => rtl() ? `0 ${gap}px 0 0` : `0 0 0 ${gap}px`;
 
 /** Stack blocks vertically, `gap` px apart. Empty blocks are skipped. */
 function stack(x: Ctx, blocks: (string | false | null | undefined)[], gap: number, align: Alignment = "left"): string {
@@ -191,13 +196,13 @@ function photo(x: Ctx, size = x.s.photoSize): string {
   const src = safeImage(x.d.photoUrl);
   if (!src) return "";
   const radius = x.s.photoShape === "circle" ? "50%" : x.s.photoShape === "rounded" ? `${Math.round(size * 0.16)}px` : "0";
-  return `<img src="${esc(src)}" width="${size}" height="${size}" alt="${esc(x.d.fullName || "Photo")}" style="display:block;width:${size}px;height:${size}px;border:0;border-radius:${radius};">`;
+  return `<img src="${esc(src)}" width="${size}" height="${size}" alt="${esc(x.d.fullName || t("Photo"))}" style="display:block;width:${size}px;height:${size}px;border:0;border-radius:${radius};">`;
 }
 
 function logo(x: Ctx, width = x.s.logoWidth): string {
   const src = safeImage(x.d.logoUrl);
   if (!src) return "";
-  const img = `<img src="${esc(src)}" width="${width}" alt="${esc(x.d.company || "Logo")}" style="display:block;width:${width}px;max-width:${width}px;height:auto;border:0;">`;
+  const img = `<img src="${esc(src)}" width="${width}" alt="${esc(x.d.company || t("Logo"))}" style="display:block;width:${width}px;max-width:${width}px;height:auto;border:0;">`;
   const href = safeLink(x.d.logoLinkUrl) || safeLink(x.d.website);
   return href ? `<a href="${esc(href)}" target="_blank" style="text-decoration:none;">${img}</a>` : img;
 }
@@ -226,7 +231,7 @@ function identity(x: Ctx, o: IdentityOpts = {}): string {
     ? `<span style="${ts(x, { color: o.companyColor ?? x.text, bold: true })}">${esc(d.company)}</span>`
     : "";
   if (o.combined) {
-    const line = [titleParts.join(", "), companyHtml].filter(Boolean).join(`<span style="color:${x.muted};"> at </span>`);
+    const line = [titleParts.join(", "), companyHtml].filter(Boolean).join(`<span style="color:${x.muted};"> ${esc(t("at"))} </span>`);
     return stack(x, [name, line && `<span style="${ts(x, { color: x.muted })}">${line}</span>`], x.lineGap, o.align);
   }
   const title = titleParts.length
@@ -265,24 +270,30 @@ export function contactItems(c: SignatureConfig): ContactItem[] {
       href: `https://maps.google.com/?q=${encodeURIComponent(d.address.trim())}`,
     });
   }
-  return items;
+  return items.map((item) => ({
+    ...item,
+    word: item.key === "whatsapp" ? item.word : t(item.word),
+    letter: item.key === "whatsapp" || locale() === "en" ? item.letter : t(`${item.letter}:`),
+  }));
 }
 
 function contactIcon(x: Ctx, item: ContactItem, inline: boolean): string {
   const size = Math.round(x.fs * 1.08);
   const color = item.key === "whatsapp" ? WHATSAPP_BRAND : x.accent;
-  return `<img src="${iconUrl(CONTACT_ICONS[item.key], color, 64)}" width="${size}" height="${size}" alt="${item.word}" style="${inline ? "display:inline-block;vertical-align:middle;" : "display:block;"}width:${size}px;height:${size}px;border:0;">`;
+  return `<img src="${iconUrl(CONTACT_ICONS[item.key], color, 64)}" width="${size}" height="${size}" alt="${esc(item.word)}" style="${inline ? "display:inline-block;vertical-align:middle;" : "display:block;"}width:${size}px;height:${size}px;border:0;">`;
 }
 
 function textLabel(x: Ctx, item: ContactItem): string {
   const mode = x.s.contactLabelStyle;
-  if (mode === "letter") return `<span style="${ts(x, { color: x.accent, bold: true })}">${item.letter}</span>&nbsp;`;
-  if (mode === "word") return `<span style="${ts(x, { color: x.muted })}">${item.word}:</span>&nbsp;`;
+  if (mode === "letter") return `<span style="${ts(x, { color: x.accent, bold: true })}">${esc(item.letter)}</span>&nbsp;`;
+  if (mode === "word") return `<span style="${ts(x, { color: x.muted })}">${esc(item.word)}:</span>&nbsp;`;
   return "";
 }
 
 function contactLink(x: Ctx, item: ContactItem, color = x.text): string {
-  return link(item.href, esc(item.text), ts(x, { color }));
+  const isolate = rtl() && item.key !== "address" && item.key !== "whatsapp";
+  const text = isolate ? `<span dir="ltr">${esc(item.text)}</span>` : esc(item.text);
+  return link(item.href, text, ts(x, { color }));
 }
 
 /** One contact per row. */
@@ -293,7 +304,7 @@ function contactsStacked(x: Ctx, items = contactItems(x.c), align: Alignment = "
     .map((item, i) => {
       const pad = i === items.length - 1 ? 0 : x.lineGap + 1;
       if (icons) {
-        return `<tr><td valign="middle" style="padding:0 8px ${pad}px 0;width:${Math.round(x.fs * 1.08)}px;">${contactIcon(x, item, false)}</td><td valign="middle"${alignAttr(align)} style="padding:0 0 ${pad}px 0;">${contactLink(x, item, color)}</td></tr>`;
+        return `<tr><td valign="middle" style="padding:${endPadding(8, pad)};width:${Math.round(x.fs * 1.08)}px;">${contactIcon(x, item, false)}</td><td valign="middle"${alignAttr(align)} style="padding:0 0 ${pad}px 0;">${contactLink(x, item, color)}</td></tr>`;
       }
       return `<tr><td${alignAttr(align)} style="padding:0 0 ${pad}px 0;">${textLabel(x, item)}${contactLink(x, item, color)}</td></tr>`;
     })
@@ -327,7 +338,7 @@ function contactsGrid(x: Ctx): string {
   const rest = items.filter((i) => i.key !== "address");
   const half = Math.ceil(rest.length / 2);
   const grid = table(
-    `<tr><td valign="top" style="padding:0 ${x.colGap}px 0 0;">${contactsStacked(x, rest.slice(0, half))}</td><td valign="top">${contactsStacked(x, rest.slice(half))}</td></tr>`,
+    `<tr><td valign="top" style="padding:${endPadding(x.colGap)};">${contactsStacked(x, rest.slice(0, half))}</td><td valign="top">${contactsStacked(x, rest.slice(half))}</td></tr>`,
   );
   return stack(x, [grid, address.length ? contactsStacked(x, address) : ""], x.lineGap + 1);
 }
@@ -360,12 +371,12 @@ function socials(x: Ctx, align: Alignment = "left", forceColor?: string): string
         const p = Math.max(2, Math.round((size - icon) / 2));
         const bg = forceColor ?? x.accent;
         const fg = luminance(bg) > 0.62 ? "111827" : "FFFFFF";
-        return `<td style="padding:0 ${pad}px 0 0;">${table(
+        return `<td style="padding:${endPadding(pad)};">${table(
           `<tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:50%;padding:${p}px;"><a href="${esc(s.href)}" target="_blank" style="text-decoration:none;"><img src="${iconUrl(s.meta.icon, fg, 64)}" width="${icon}" height="${icon}" alt="${alt}" style="display:block;width:${icon}px;height:${icon}px;border:0;"></a></td></tr>`,
         )}</td>`;
       }
       const color = forceColor ?? (mode === "brand" ? s.meta.brand : mode === "accent" ? x.accent : x.text);
-      return `<td style="padding:0 ${pad}px 0 0;"><a href="${esc(s.href)}" target="_blank" style="text-decoration:none;"><img src="${iconUrl(s.meta.icon, color, 96)}" width="${size}" height="${size}" alt="${alt}" style="display:block;width:${size}px;height:${size}px;border:0;"></a></td>`;
+      return `<td style="padding:${endPadding(pad)};"><a href="${esc(s.href)}" target="_blank" style="text-decoration:none;"><img src="${iconUrl(s.meta.icon, color, 96)}" width="${size}" height="${size}" alt="${alt}" style="display:block;width:${size}px;height:${size}px;border:0;"></a></td>`;
     })
     .join("");
   return table(`<tr>${cells}</tr>`, { attrs: tableAlign(align) });
@@ -445,7 +456,7 @@ const templates: Record<TemplateId, TemplateFn> = {
     const right = infoColumn(x);
     if (!left) return right;
     return table(
-      `<tr><td valign="top" style="padding:0 ${x.colGap}px 0 0;">${left}</td><td valign="top" style="border-left:2px solid ${x.accent};padding:0 0 0 ${x.colGap}px;">${right}</td></tr>`,
+      `<tr><td valign="top" style="padding:${endPadding(x.colGap)};">${left}</td><td valign="top" style="border-${startSide()}:2px solid ${x.accent};padding:${startPadding(x.colGap)};">${right}</td></tr>`,
     );
   },
 
@@ -454,7 +465,7 @@ const templates: Record<TemplateId, TemplateFn> = {
     const head = identity(x, { nameColor: x.accent, nameSize: x.s.nameSize + 2 });
     const img = photo(x);
     const top = img
-      ? table(`<tr><td valign="middle" style="padding:0 ${x.gap + 4}px 0 0;">${img}</td><td valign="middle">${head}</td></tr>`)
+      ? table(`<tr><td valign="middle" style="padding:${endPadding(x.gap + 4)};">${img}</td><td valign="middle">${head}</td></tr>`)
       : head;
     const rule = table(`<tr><td bgcolor="${x.accent}" style="background-color:${x.accent};width:48px;height:3px;font-size:0;line-height:0;">&nbsp;</td></tr>`);
     return stack(x, [top, rule, contactsStacked(x), socials(x), buttons(x)], x.gap);
@@ -518,7 +529,7 @@ const templates: Record<TemplateId, TemplateFn> = {
     );
     const pad = x.gap + 6;
     return table(
-      `<tr><td valign="middle" align="center" bgcolor="${x.accent}" style="background-color:${x.accent};padding:${pad}px;border-radius:8px 0 0 8px;">${brand}</td><td valign="top" style="padding:${pad}px ${pad}px ${pad}px ${pad + 4}px;border:1px solid ${mix(x.accent, "#FFFFFF", 0.75)};border-left:0;border-radius:0 8px 8px 0;">${infoColumn(x, { identity: { showCompany: false } })}</td></tr>`,
+      `<tr><td valign="middle" align="center" bgcolor="${x.accent}" style="background-color:${x.accent};padding:${pad}px;border-radius:${rtl() ? "0 8px 8px 0" : "8px 0 0 8px"};">${brand}</td><td valign="top" style="padding:${pad}px ${rtl() ? pad + 4 : pad}px ${pad}px ${rtl() ? pad : pad + 4}px;border:1px solid ${mix(x.accent, "#FFFFFF", 0.75)};border-${startSide()}:0;border-radius:${rtl() ? "8px 0 0 8px" : "0 8px 8px 0"};">${infoColumn(x, { identity: { showCompany: false } })}</td></tr>`,
     );
   },
 
@@ -527,12 +538,12 @@ const templates: Record<TemplateId, TemplateFn> = {
     const img = photo(x, Math.min(x.s.photoSize, 72));
     const head = identity(x, { companyColor: x.accent });
     const left = img
-      ? table(`<tr><td valign="middle" style="padding:0 ${x.gap + 2}px 0 0;">${img}</td><td valign="middle">${head}</td></tr>`)
+      ? table(`<tr><td valign="middle" style="padding:${endPadding(x.gap + 2)};">${img}</td><td valign="middle">${head}</td></tr>`)
       : head;
     const lg = logo(x);
     return table(
       `<tr><td colspan="2" bgcolor="${x.accent}" style="background-color:${x.accent};height:5px;font-size:0;line-height:0;">&nbsp;</td></tr>` +
-        `<tr><td valign="middle" style="padding:${x.gap + 4}px ${x.colGap}px 0 0;">${left}</td><td valign="middle" align="right" style="padding:${x.gap + 4}px 0 0 0;">${lg}</td></tr>` +
+        `<tr><td valign="middle" style="padding:${x.gap + 4}px ${rtl() ? 0 : x.colGap}px 0 ${rtl() ? x.colGap : 0}px;">${left}</td><td valign="middle" align="${rtl() ? "left" : "right"}" style="padding:${x.gap + 4}px 0 0 0;">${lg}</td></tr>` +
         `<tr><td colspan="2" style="padding:${x.gap + 2}px 0 0 0;">${stack(x, [contactsRow(x), socials(x), buttons(x)], x.gap)}</td></tr>`,
     );
   },
@@ -543,7 +554,7 @@ const templates: Record<TemplateId, TemplateFn> = {
     const border = mix(x.accent, "#FFFFFF", 0.78);
     const img = photo(x);
     const inner = img
-      ? table(`<tr><td valign="top" style="padding:0 ${x.colGap}px 0 0;">${img}</td><td valign="top">${infoColumn(x, { identity: { companyColor: x.accent } })}</td></tr>`)
+      ? table(`<tr><td valign="top" style="padding:${endPadding(x.colGap)};">${img}</td><td valign="top">${infoColumn(x, { identity: { companyColor: x.accent } })}</td></tr>`)
       : infoColumn(x, { identity: { companyColor: x.accent } });
     const p = x.gap + 8;
     return table(`<tr><td bgcolor="${bg}" style="background-color:${bg};border:1px solid ${border};border-radius:12px;padding:${p}px;">${inner}</td></tr>`);
@@ -555,7 +566,7 @@ const templates: Record<TemplateId, TemplateFn> = {
     const right = stack(x, [contactsStacked(x), socials(x)], x.gap);
     if (!right) return left;
     return table(
-      `<tr><td valign="top" style="padding:0 ${x.colGap}px 0 0;">${left}</td><td valign="top" style="border-left:1px solid ${mix(x.muted, "#FFFFFF", 0.55)};padding:0 0 0 ${x.colGap}px;">${right}</td></tr>`,
+      `<tr><td valign="top" style="padding:${endPadding(x.colGap)};">${left}</td><td valign="top" style="border-${startSide()}:1px solid ${mix(x.muted, "#FFFFFF", 0.55)};padding:${startPadding(x.colGap)};">${right}</td></tr>`,
     );
   },
 
@@ -591,11 +602,12 @@ export function renderSignature(config: SignatureConfig, templateId: TemplateId 
   const rows = [core, ...extra]
     .map(
       (block, i) =>
-        `<tr><td${alignAttr(align)} style="padding:${i === 0 ? 0 : x.gap + 4}px 0 0 0;">${block}</td></tr>`,
+        `<tr><td${rtl() ? ` align="${align}"` : alignAttr(align)} style="padding:${i === 0 ? 0 : x.gap + 4}px 0 0 0;">${block}</td></tr>`,
     )
     .join("\n");
-  const full = align !== "left";
-  return `<!-- Email signature generated with SignatureStudio -->\n<table cellpadding="0" cellspacing="0" border="0" role="presentation"${full ? ` width="100%"` : ""} style="border-collapse:separate;border-spacing:0;${full ? "width:100%;" : ""}${ts(x)}">\n${rows}\n</table>`;
+  const full = align !== "left" || rtl();
+  const language = `lang="${esc(locale())}" dir="${rtl() ? "rtl" : "ltr"}"`;
+  return `<!-- Email signature generated with SignatureStudio -->\n<table cellpadding="0" cellspacing="0" border="0" role="presentation" ${language}${full ? ` width="100%"` : ""} style="border-collapse:separate;border-spacing:0;${full ? "width:100%;" : ""}${ts(x)}">\n${rows}\n</table>`;
 }
 
 /** Plain-text version for clipboard fallbacks and text-only email clients. */
@@ -623,11 +635,11 @@ export function renderDocument(signatureHtml: string, opts: { title?: string; ba
   const bg = opts.background ?? "#FFFFFF";
   const pad = opts.padding ?? 0;
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${esc(locale())}" dir="${rtl() ? "rtl" : "ltr"}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(opts.title ?? "Email signature")}</title>
+<title>${esc(opts.title ?? t("Email signature"))}</title>
 </head>
 <body style="margin:0;padding:${pad}px;background-color:${bg};">
 ${signatureHtml}

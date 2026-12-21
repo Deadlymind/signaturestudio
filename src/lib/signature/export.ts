@@ -1,4 +1,6 @@
 import { normalizeConfig } from "./defaults";
+import { locale, t } from "@/i18n";
+import { displayConfig, freshSample } from "./sample";
 import { renderDocument } from "./render";
 import type { SignatureConfig } from "./types";
 
@@ -102,8 +104,19 @@ export function slugify(value: string, fallback = "signature"): string {
   return slug || fallback;
 }
 
+// Keep the original English filenames and the portable .signature.json suffix.
+// The Latin-only slug would discard an entire name in many other scripts.
+function fileStem(value: string, fallback = ""): string {
+  if (locale() === "en") return slugify(value);
+  const slug = value.normalize("NFC").toLocaleLowerCase(locale())
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+  return Array.from(slug).slice(0, 60).join("").replace(/-+$/, "") || fallback;
+}
+
 export function downloadSignatureHtml(html: string, name: string) {
-  downloadFile(`${slugify(name)}-email-signature.html`, renderDocument(html, { title: `${name || "Email"} signature`, padding: 16 }), "text/html");
+  const title = name ? t("{name} signature", { name }) : t("Email signature");
+  const stem = [fileStem(name), fileStem(t("Email signature"))].filter(Boolean).join("-");
+  downloadFile(`${stem}.html`, renderDocument(html, { title, padding: 16 }), "text/html");
 }
 
 export interface ConfigFile {
@@ -122,7 +135,7 @@ export function exportConfig(config: SignatureConfig, name: string) {
     name,
     config,
   };
-  downloadFile(`${slugify(name)}.signature.json`, JSON.stringify(file, null, 2), "application/json");
+  downloadFile(`${fileStem(name, fileStem(t("Email signature")))}.signature.json`, JSON.stringify(file, null, 2), "application/json");
 }
 
 /** Parse an exported file (or a bare config object). Throws a readable error on bad input. */
@@ -139,7 +152,7 @@ export function parseConfigFile(text: string): { name: string; config: Signature
   if (typeof raw !== "object" || raw === null || !("details" in raw || "style" in raw)) {
     throw new Error("This file does not contain a SignatureStudio configuration.");
   }
-  const config = normalizeConfig(raw);
-  const name = typeof obj.name === "string" && obj.name.trim() ? obj.name.trim().slice(0, 80) : config.details.fullName || "Imported signature";
+  const config = normalizeConfig(raw, displayConfig(freshSample(), locale()));
+  const name = typeof obj.name === "string" && obj.name.trim() ? obj.name.trim().slice(0, 80) : config.details.fullName || t("Imported signature");
   return { name, config };
 }

@@ -6,6 +6,9 @@ import { useMemo } from "react";
 import { SignatureFrame } from "@/components/signature-frame";
 import { Badge } from "@/components/ui/badge";
 import { renderSignature } from "@/lib/signature/render";
+import { displayConfig, freshSample } from "@/lib/signature/sample";
+import { useLocale } from "@/use-locale";
+import { rtl } from "@/i18n";
 import type { TemplateMeta } from "@/lib/signature/constants";
 import type { SignatureConfig } from "@/lib/signature/types";
 import { cn } from "@/lib/utils";
@@ -21,13 +24,18 @@ interface TemplateCardProps {
 
 export function TemplateCard({ template, config, selected, onSelect, href, compact }: TemplateCardProps) {
   // Thumbnails never include banners or disclaimers — they are about layout.
+  const lang = useLocale();
   const html = useMemo(
-    () =>
-      renderSignature(
-        { ...config, banner: { ...config.banner, enabled: false }, disclaimer: { ...config.disclaimer, enabled: false }, style: { ...config.style, alignment: "left" } },
+    () => {
+      // Only gallery links receive server-seeded examples. Editor cards
+      // already contain the user's data and localized untouched fields.
+      const view = href ? displayConfig(freshSample(config), lang) : config;
+      return renderSignature(
+        { ...view, banner: { ...view.banner, enabled: false }, disclaimer: { ...view.disclaimer, enabled: false }, style: { ...view.style, alignment: rtl() ? "right" : "left" } },
         template.id,
-      ),
-    [config, template.id],
+      );
+    },
+    [config, template.id, href, lang],
   );
 
   const body = (
@@ -41,12 +49,12 @@ export function TemplateCard({ template, config, selected, onSelect, href, compa
           className={compact ? "aspect-[2/1] w-full" : "aspect-[16/9] w-full"}
         />
         {selected && (
-          <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
+          <span className="absolute top-2 end-2 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
             <Check className="size-3.5" />
           </span>
         )}
       </div>
-      <div className={cn("flex flex-1 items-start justify-between gap-2", compact ? "mt-2 px-0.5" : "mt-3 px-0.5")}>
+      <div className={cn("flex flex-1 flex-wrap items-start justify-between gap-2", compact ? "mt-2 px-0.5" : "mt-3 px-0.5")}>
         <div className="min-w-0">
           <div className="text-sm font-semibold">{template.name}</div>
           {!compact && <p className="mt-0.5 text-xs text-muted-foreground">{template.description}</p>}
@@ -59,7 +67,7 @@ export function TemplateCard({ template, config, selected, onSelect, href, compa
   );
 
   const className = cn(
-    "group flex h-full w-full flex-col rounded-xl border bg-card p-2.5 text-left transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+    "group flex h-full w-full flex-col rounded-xl border bg-card p-2.5 text-start transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
     selected ? "border-primary ring-2 ring-primary/30" : "hover:border-foreground/20",
   );
 

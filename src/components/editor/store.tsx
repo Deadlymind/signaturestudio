@@ -1,7 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from "react";
-import { createDefaultConfig, normalizeConfig } from "@/lib/signature/defaults";
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
+import { normalizeConfig } from "@/lib/signature/defaults";
+import { displayConfig, freshSample, sampleKeys, type WorkingConfig } from "@/lib/signature/sample";
 import { renderPlainText, renderSignature } from "@/lib/signature/render";
 import { loadDraft, loadSaved, newId, saveDraft, storeSaved } from "@/lib/signature/storage";
 import { analyzeConfig, type Issue } from "@/lib/signature/validate";
@@ -55,16 +58,16 @@ const HISTORY_LIMIT = 100;
 const COALESCE_MS = 800;
 
 interface HistoryState {
-  config: SignatureConfig;
-  past: SignatureConfig[];
-  future: SignatureConfig[];
+  config: WorkingConfig;
+  past: WorkingConfig[];
+  future: WorkingConfig[];
   /** Field key and time of the last edit, used to group rapid edits of one field. */
   lastKey: string | null;
   lastAt: number;
 }
 
 type HistoryAction =
-  | { type: "change"; recipe: (c: SignatureConfig) => SignatureConfig; key: string | null; at: number }
+  | { type: "change"; recipe: (c: WorkingConfig) => WorkingConfig; key: string | null; at: number }
   | { type: "undo" }
   | { type: "redo" };
 
@@ -123,9 +126,11 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
     lastKey: null,
     lastAt: 0,
   });
-  const config = history.config;
+  const lang = useLocale();
+  const raw = history.config;
+  const config = useMemo(() => displayConfig(raw, lang), [raw, lang]);
   /** Every config change goes through here so it can be undone. */
-  const change = useCallback((recipe: (c: SignatureConfig) => SignatureConfig, key: string | null = null) => {
+  const change = useCallback((recipe: (c: WorkingConfig) => WorkingConfig, key: string | null = null) => {
     dispatch({ type: "change", recipe, key, at: Date.now() });
   }, []);
   const undo = useCallback(() => dispatch({ type: "undo" }), []);
@@ -146,17 +151,21 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
   // The ?template= of a link from the home page is used once: left in the address, every reload put that
   // template back over the one chosen since.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("template")) window.history.replaceState(window.history.state, "", window.location.pathname);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("template")) {
+      url.searchParams.delete("template");
+      window.history.replaceState(window.history.state, "", url);
+    }
   }, []);
 
   // Autosave the working draft (debounced).
   useEffect(() => {
     const t = window.setTimeout(() => {
-      const ok = saveDraft({ config, activeId });
+      const ok = saveDraft({ config: raw, activeId });
       if (!ok) setStorageOk(false);
     }, 300);
     return () => window.clearTimeout(t);
-  }, [config, activeId]);
+  }, [raw, activeId]);
 
   const persist = useCallback((list: SavedSignature[]) => {
     setSaved(list);
@@ -164,7 +173,12 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const update = useCallback(<K extends ObjectSection>(section: K, patch: Partial<SignatureConfig[K]>) => {
-    change((c) => ({ ...c, [section]: { ...c[section], ...patch } }), `${section}:${Object.keys(patch).join(",")}`);
+    const edited = Object.keys(patch).map((field) => `${section}.${field}`);
+    change((c) => ({
+      ...c,
+      [section]: { ...c[section], ...patch },
+      [sampleKeys]: c[sampleKeys]?.filter((key) => !edited.includes(key)),
+    }), edited.join(","));
   }, [change]);
 
   const setTemplate = useCallback(
@@ -193,12 +207,12 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
   const replaceConfig = useCallback((next: SignatureConfig) => change(() => normalizeConfig(next)), [change]);
 
   const active = saved.find((s) => s.id === activeId) ?? null;
-  const activeName = active?.name ?? (config.details.fullName.trim() ? `${config.details.fullName.trim()}` : "Untitled signature");
+  const activeName = active?.name ?? (config.details.fullName.trim() || t("Untitled signature"));
   const isDirty = !active || JSON.stringify(active.config) !== JSON.stringify(config);
 
   const saveAs = useCallback(
     (name: string) => {
-      const entry: SavedSignature = { id: newId(), name: name.trim() || "Untitled signature", updatedAt: new Date().toISOString(), config };
+      const entry: SavedSignature = { id: newId(), name: name.trim() || t("Untitled signature"), updatedAt: new Date().toISOString(), config };
       persist([entry, ...saved]);
       setActiveId(entry.id);
     },
@@ -256,7 +270,7 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
   );
 
   const createNew = useCallback(() => {
-    change(() => createDefaultConfig());
+    change(() => freshSample());
     setActiveId(null);
   }, [change]);
 

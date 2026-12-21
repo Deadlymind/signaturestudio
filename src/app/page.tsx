@@ -82,7 +82,7 @@ export default function HomePage() {
           <div className="absolute inset-0 -z-10 bg-grid [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
             <div>
-              <Badge variant="outline" className="mb-5 gap-1.5 rounded-full px-3 py-1 text-xs">
+              <Badge variant="outline" className="mb-5 h-auto max-w-full gap-1.5 rounded-full px-3 py-1 text-xs whitespace-normal">
                 <span className="size-1.5 rounded-full bg-emerald-500" />
                 Free forever · No sign-up · Private by design
               </Badge>
@@ -95,12 +95,12 @@ export default function HomePage() {
                 Gmail, Outlook, Apple Mail or Thunderbird.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button size="lg" asChild className="h-11 px-5 text-base">
+                <Button size="lg" asChild className="h-auto min-h-11 max-w-full px-5 py-2 text-center text-base whitespace-normal">
                   <Link href="/editor">
-                    Create your signature <ArrowRight />
+                    Create your signature <ArrowRight className="rtl:rotate-180" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild className="h-11 px-5 text-base">
+                <Button size="lg" variant="outline" asChild className="h-auto min-h-11 max-w-full px-5 py-2 text-center text-base whitespace-normal">
                   <Link href="#templates">Browse templates</Link>
                 </Button>
               </div>
@@ -163,7 +163,7 @@ export default function HomePage() {
               </div>
               <Button variant="outline" asChild>
                 <Link href="/editor">
-                  Open editor <ArrowRight />
+                  Open editor <ArrowRight className="rtl:rotate-180" />
                 </Link>
               </Button>
             </div>
@@ -185,7 +185,7 @@ export default function HomePage() {
               { icon: ClipboardCopy, title: "Copy & install", text: "Copy the signature and paste it into your email client using our guides." },
             ].map((s, i) => (
               <li key={s.title} className="relative rounded-xl border bg-card p-6">
-                <span className="absolute top-5 right-5 font-mono text-sm text-muted-foreground">0{i + 1}</span>
+                <span className="absolute top-5 end-5 font-mono text-sm text-muted-foreground">0{i + 1}</span>
                 <s.icon className="size-6 text-primary" />
                 <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">{s.text}</p>
@@ -243,7 +243,7 @@ export default function HomePage() {
           <Accordion type="single" collapsible className="mt-10">
             {FAQ.map((f, i) => (
               <AccordionItem key={f.q} value={`faq-${i}`}>
-                <AccordionTrigger className="text-left text-base">{f.q}</AccordionTrigger>
+                <AccordionTrigger className="text-start text-base">{f.q}</AccordionTrigger>
                 <AccordionContent className="leading-relaxed text-muted-foreground">{f.a}</AccordionContent>
               </AccordionItem>
             ))}
@@ -258,9 +258,9 @@ export default function HomePage() {
             <p className="relative mx-auto mt-4 max-w-xl text-white/80">
               Create a signature you&apos;re proud of in less time than it takes to write an email.
             </p>
-            <Button size="lg" variant="secondary" asChild className="relative mt-8 h-11 px-6 text-base">
+            <Button size="lg" variant="secondary" asChild className="relative mt-8 h-auto min-h-11 max-w-full px-6 py-2 text-center text-base whitespace-normal">
               <Link href="/editor">
-                Start designing — it&apos;s free <ArrowRight />
+                Start designing — it&apos;s free <ArrowRight className="rtl:rotate-180" />
               </Link>
             </Button>
           </div>

@@ -3,6 +3,9 @@
 import { ChevronDown, FilePlus2, FileUp, FileDown, FolderOpen, Pencil, Save, SaveAll, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { t } from "@/i18n";
+import { NamedNotice } from "./notices";
+import { useLocale } from "@/use-locale";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -21,12 +24,13 @@ import { useExportActions } from "./use-export";
 
 type NameDialog = { mode: "save-as" | "rename"; id?: string; initial: string } | null;
 
-function formatDate(iso: string) {
+function formatDate(iso: string, lang: string) {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(lang, { month: "short", day: "numeric", year: "numeric" });
 }
 
 export function SavedMenu() {
+  const lang = useLocale();
   const store = useEditor();
   const { saved, activeId, activeName, isDirty } = store;
   const { exportJson } = useExportActions();
@@ -42,7 +46,7 @@ export function SavedMenu() {
   const handleSave = () => {
     if (activeId && saved.some((s) => s.id === activeId)) {
       store.save();
-      toast.success("Saved", { description: `“${activeName}” is stored in this browser.` });
+      toast.success("Saved", { description: <NamedNotice message="“{name}” is stored in this browser." name={activeName} /> });
     } else {
       openDialog({ mode: "save-as", initial: activeName });
     }
@@ -50,10 +54,10 @@ export function SavedMenu() {
 
   const submitName = () => {
     if (!dialog) return;
-    const value = name.trim() || "Untitled signature";
+    const value = name.trim() || t("Untitled signature");
     if (dialog.mode === "save-as") {
       store.saveAs(value);
-      toast.success("Saved", { description: `“${value}” is stored in this browser.` });
+      toast.success("Saved", { description: <NamedNotice message="“{name}” is stored in this browser." name={value} /> });
     } else if (dialog.id) {
       store.rename(dialog.id, value);
     }
@@ -81,7 +85,7 @@ export function SavedMenu() {
     const entry = saved.find((s) => s.id === id);
     if (!entry) return;
     store.remove(id);
-    toast(`Deleted “${entry.name}”`, { action: { label: "Undo", onClick: () => store.restore(entry) } });
+    toast(<NamedNotice message="Deleted “{name}”" name={entry.name} />, { action: { label: "Undo", onClick: () => store.restore(entry) } });
   };
 
   const handleImport = async (file: File | undefined) => {
@@ -91,9 +95,12 @@ export function SavedMenu() {
       return;
     }
     try {
-      const { config, name: importedName } = parseConfigFile(await file.text());
+      const contents = await file.text().catch(() => {
+        throw new Error("This file could not be read.");
+      });
+      const { config, name: importedName } = parseConfigFile(contents);
       store.importConfig(config, importedName);
-      toast.success("Configuration imported", { description: `“${importedName}” was added to your saved signatures.` });
+      toast.success("Configuration imported", { description: <NamedNotice message="“{name}” was added to your saved signatures." name={importedName} /> });
     } catch (e) {
       toast.error("Import failed", { description: e instanceof Error ? e.message : "Unknown error" });
     } finally {
@@ -107,7 +114,7 @@ export function SavedMenu() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="min-w-0 max-w-[220px] gap-1.5 px-2">
-              <span className="truncate text-sm font-medium">{activeName}</span>
+              <span dir="auto" translate="no" className="truncate text-sm font-medium">{activeName}</span>
               {isDirty && <span className="size-1.5 shrink-0 rounded-full bg-amber-500" aria-label="Unsaved changes" />}
               <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
             </Button>
@@ -116,7 +123,7 @@ export function SavedMenu() {
             <DropdownMenuItem onSelect={handleSave}>
               <Save /> Save
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => openDialog({ mode: "save-as", initial: `${activeName} copy` })}>
+            <DropdownMenuItem onSelect={() => openDialog({ mode: "save-as", initial: t("{name} copy", { name: activeName }) })}>
               <SaveAll /> Save as new…
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={handleNew}>
@@ -131,7 +138,7 @@ export function SavedMenu() {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuLabel className="text-xs text-muted-foreground">
-              Saved in this browser ({saved.length})
+              <span translate="no">{t("Saved in this browser ({count})", { count: saved.length.toLocaleString(lang) })}</span>
             </DropdownMenuLabel>
             {saved.length === 0 && <p className="px-2 pb-2 text-xs text-muted-foreground">Nothing saved yet. Your draft is still autosaved.</p>}
             <div className="max-h-64 overflow-y-auto">
@@ -140,20 +147,21 @@ export function SavedMenu() {
                   <DropdownMenuItem className="min-w-0 flex-1" onSelect={() => store.open(s.id)}>
                     <FolderOpen />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate">{s.name}</span>
-                      <span className="block text-[11px] text-muted-foreground">{formatDate(s.updatedAt)}</span>
+                      <span dir="auto" translate="no" className="block truncate">{s.name}</span>
+                      <span className="block text-[11px] text-muted-foreground">{formatDate(s.updatedAt, lang)}</span>
                     </span>
                     {s.id === activeId && <span className="text-[10px] font-medium text-primary">OPEN</span>}
                   </DropdownMenuItem>
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={`Rename ${s.name}`}
+                    translate="no"
+                    aria-label={t("Rename {name}", { name: s.name })}
                     onClick={() => openDialog({ mode: "rename", id: s.id, initial: s.name })}
                   >
                     <Pencil />
                   </Button>
-                  <Button variant="ghost" size="icon-xs" aria-label={`Delete ${s.name}`} onClick={() => handleDelete(s.id)}>
+                  <Button variant="ghost" size="icon-xs" translate="no" aria-label={t("Delete {name}", { name: s.name })} onClick={() => handleDelete(s.id)}>
                     <Trash2 />
                   </Button>
                 </div>
@@ -189,7 +197,7 @@ export function SavedMenu() {
             </DialogHeader>
             <div className="grid gap-2">
               <Label htmlFor="signature-name">Name</Label>
-              <Input id="signature-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoFocus />
+              <Input id="signature-name" dir="auto" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoFocus />
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialog(null)}>

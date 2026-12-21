@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback } from "react";
+import { createElement, useCallback } from "react";
 import { toast } from "sonner";
+import { CopyWarning } from "./notices";
 import { copyRichHtml, copyText, downloadSignatureHtml, exportConfig } from "@/lib/signature/export";
 import { useEditor } from "./store";
 
@@ -14,7 +15,7 @@ export function useExportActions() {
       const errors = issues.filter((i) => i.level === "error").length;
       toast.success("Signature copied", {
         description: errors
-          ? `Copied, but ${errors} issue${errors > 1 ? "s" : ""} may break images — check the warnings.`
+          ? createElement(CopyWarning, { errors })
           : "Paste it into your email client's signature settings.",
       });
     } catch {

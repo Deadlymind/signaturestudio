@@ -22,10 +22,10 @@ export function TemplatePanel() {
         value={category}
         onValueChange={(v) => v && setCategory(v as TemplateCategory | "all")}
         aria-label="Filter templates by category"
-        className="w-full"
+        className="w-full items-stretch"
       >
         {TEMPLATE_CATEGORIES.map((c) => (
-          <ToggleGroupItem key={c.id} value={c.id} className="flex-1 text-xs">
+          <ToggleGroupItem key={c.id} value={c.id} className="h-auto min-h-7 min-w-0 flex-1 py-1 text-xs whitespace-normal [overflow-wrap:anywhere]">
             {c.label}
           </ToggleGroupItem>
         ))}

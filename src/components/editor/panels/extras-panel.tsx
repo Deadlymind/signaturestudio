@@ -13,7 +13,7 @@ export function ExtrasPanel() {
     <div className="grid gap-4">
       <Section
         title="Call-to-action button"
-        description="A bulletproof, table-based button that renders in every client."
+        description="This button uses a table to keep its shape across email apps."
         icon={<MousePointerClick />}
         enabled={cta.enabled}
         onEnabledChange={(v) => update("cta", { enabled: v })}

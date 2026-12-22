@@ -1,3 +1,4 @@
+import { GuideLine } from "@/components/guide-line";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, XCircle } from "lucide-react";
@@ -36,11 +37,7 @@ export default function GuidesPage() {
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-14 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Install your email signature</h1>
         <p className="mt-4 text-muted-foreground">
-          Create your signature in the{" "}
-          <Link href="/editor" className="font-medium text-primary underline-offset-4 hover:underline">
-            editor
-          </Link>
-          , then follow the steps for your email client. Covered here: {INSTALL_GUIDES.map((g) => g.name).join(", ")}.
+          <GuideLine text="{editor} to create your signature, then follow the instructions for your email app." />
         </p>
 
         <div className="mt-10 rounded-2xl border bg-card p-5 sm:p-6">

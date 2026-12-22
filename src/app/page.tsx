@@ -36,7 +36,7 @@ const FEATURES = [
   { icon: Palette, title: "Your brand, your style", text: "Accent and text colours, email-safe fonts, sizes, spacing and alignment." },
   { icon: Share2, title: "14 social networks", text: "Brand, accent, mono, badge or text-only icons in the order you choose." },
   { icon: MessageCircle, title: "WhatsApp click-to-chat", text: "A wa.me link with an optional pre-filled message." },
-  { icon: CalendarClock, title: "CTA & meeting buttons", text: "Bulletproof table buttons for your website, offer or booking page." },
+  { icon: CalendarClock, title: "CTA & meeting buttons", text: "Link a button to your website, special offer or booking page." },
   { icon: Megaphone, title: "Promotional banners", text: "Clickable campaign banners with alt text and width control." },
   { icon: ShieldCheck, title: "Legal disclaimer", text: "Optional confidentiality notice, styled small and unobtrusive." },
   { icon: Moon, title: "Light & dark preview", text: "Check logos and colours on both backgrounds, desktop and mobile widths." },
@@ -198,7 +198,7 @@ export default function HomePage() {
         <section className="border-y bg-muted/30">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
             <div>
-              <h2 className="text-3xl font-semibold tracking-tight">Built for real inboxes</h2>
+              <h2 className="text-3xl font-semibold tracking-tight">Designed for popular email apps</h2>
               <p className="mt-4 text-muted-foreground">
                 Email clients are not browsers. SignatureStudio generates HTML the way email developers do, so your signature survives
                 Gmail&apos;s sanitiser and Outlook&apos;s Word engine.
@@ -221,7 +221,7 @@ export default function HomePage() {
                 { icon: Lock, title: "Your data never leaves your device", text: "No backend, no database, no analytics on your content. Everything is processed in your browser." },
                 { icon: FileJson, title: "Portable configurations", text: "Export a JSON file to back up your signature or share a brand template with your team." },
                 { icon: MonitorSmartphone, title: "Works on any device", text: "A responsive editor for desktop, tablet and phone, in light or dark mode." },
-                { icon: Code2, title: "No lock-in", text: "The exported HTML is self-contained and keeps working without this app." },
+                { icon: Code2, title: "Works without the app", text: "The exported HTML is self-contained and keeps working without this app." },
               ].map((c) => (
                 <div key={c.title} className="flex gap-4 rounded-xl border bg-card p-5">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">

@@ -2,6 +2,8 @@
 
 import { ArrowDown, ArrowUp, MessageCircle, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { NETWORKS, iconUrl } from "@/lib/signature/constants";
@@ -19,6 +21,7 @@ const ICON_STYLES: { value: SocialIconStyle; label: string; title: string }[] = 
 ];
 
 export function SocialPanel() {
+  const lang = useLocale();
   const { config, update, updateSocial, moveSocial, issues } = useEditor();
   const { style, whatsapp } = config;
   const enabledCount = config.socials.filter((s) => s.enabled).length;
@@ -45,7 +48,9 @@ export function SocialPanel() {
 
       <Section
         title="Social profiles"
-        description={`${enabledCount} enabled. Toggle a network, paste your profile URL and reorder with the arrows.`}
+        description={t("{count} enabled. Toggle a network, paste your profile URL and reorder with the arrows.", {
+          count: enabledCount.toLocaleString(lang),
+        })}
       >
         <ul className="grid gap-2">
           {config.socials.map((s, i) => {

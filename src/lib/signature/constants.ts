@@ -107,7 +107,7 @@ export interface TemplateMeta {
 export const TEMPLATES: TemplateMeta[] = [
   { id: "classic", name: "Classic", category: "corporate", description: "Photo beside your details with an accent divider. A safe choice for any company.", usesPhoto: true, usesLogo: true },
   { id: "modern", name: "Modern", category: "modern", description: "Large accent name, icon-led contact rows and a call-to-action.", usesPhoto: true, usesLogo: false },
-  { id: "minimal", name: "Minimal", category: "minimalist", description: "Pure typography. No images, maximum deliverability.", usesPhoto: false, usesLogo: false },
+  { id: "minimal", name: "Minimal", category: "minimalist", description: "A clean layout focused on text, without a photo or logo.", usesPhoto: false, usesLogo: false },
   { id: "corporate", name: "Corporate", category: "corporate", description: "Logo-first layout with a structured contact grid and rule.", usesPhoto: false, usesLogo: true },
   { id: "centered", name: "Centered", category: "modern", description: "Stacked and centered — great for creators and freelancers.", usesPhoto: true, usesLogo: false },
   { id: "executive", name: "Executive", category: "corporate", description: "Accent brand column with logo, details on the right.", usesPhoto: false, usesLogo: true },

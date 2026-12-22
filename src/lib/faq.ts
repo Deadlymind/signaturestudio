@@ -25,7 +25,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Does the exported signature depend on SignatureStudio?",
-    a: "No. The exported HTML is self-contained: tables, inline CSS and absolute image URLs, with no JavaScript and no links back to this app. It keeps working even if this website disappears. Social icons are loaded from a public icon CDN; you can replace those URLs with your own hosted icons in the HTML source if you prefer.",
+    a: "No. The HTML includes the layout and styles, so your signature works without the app. Linked images still need to be available online. Replace the sample images with your own before sending. Social icons load from a public CDN, and you can change their URLs in the HTML.",
   },
   {
     q: "Is there a size limit?",

@@ -231,7 +231,7 @@ function identity(x: Ctx, o: IdentityOpts = {}): string {
     ? `<span style="${ts(x, { color: o.companyColor ?? x.text, bold: true })}">${esc(d.company)}</span>`
     : "";
   if (o.combined) {
-    const line = [titleParts.join(", "), companyHtml].filter(Boolean).join(`<span style="color:${x.muted};"> ${esc(t("at"))} </span>`);
+    const line = [titleParts.join(rtl() ? "، " : ", "), companyHtml].filter(Boolean).join(`<span style="color:${x.muted};"> ${esc(t("at"))} </span>`);
     return stack(x, [name, line && `<span style="${ts(x, { color: x.muted })}">${line}</span>`], x.lineGap, o.align);
   }
   const title = titleParts.length
@@ -273,7 +273,7 @@ export function contactItems(c: SignatureConfig): ContactItem[] {
   return items.map((item) => ({
     ...item,
     word: item.key === "whatsapp" ? item.word : t(item.word),
-    letter: item.key === "whatsapp" || locale() === "en" ? item.letter : t(`${item.letter}:`),
+    letter: item.key === "whatsapp" ? item.letter + labelSuffix() : t(`${item.letter}:`),
   }));
 }
 
@@ -283,10 +283,19 @@ function contactIcon(x: Ctx, item: ContactItem, inline: boolean): string {
   return `<img src="${iconUrl(CONTACT_ICONS[item.key], color, 64)}" width="${size}" height="${size}" alt="${esc(item.word)}" style="${inline ? "display:inline-block;vertical-align:middle;" : "display:block;"}width:${size}px;height:${size}px;border:0;">`;
 }
 
+function labelSuffix(): string {
+  switch (locale()) {
+    case "fr": return "\u00a0:";
+    case "ja":
+    case "zh": return "：";
+    default: return ":";
+  }
+}
+
 function textLabel(x: Ctx, item: ContactItem): string {
   const mode = x.s.contactLabelStyle;
   if (mode === "letter") return `<span style="${ts(x, { color: x.accent, bold: true })}">${esc(item.letter)}</span>&nbsp;`;
-  if (mode === "word") return `<span style="${ts(x, { color: x.muted })}">${esc(item.word)}:</span>&nbsp;`;
+  if (mode === "word") return `<span style="${ts(x, { color: x.muted })}">${esc(item.word)}${labelSuffix()}</span>&nbsp;`;
   return "";
 }
 
@@ -607,7 +616,8 @@ export function renderSignature(config: SignatureConfig, templateId: TemplateId 
     .join("\n");
   const full = align !== "left" || rtl();
   const language = `lang="${esc(locale())}" dir="${rtl() ? "rtl" : "ltr"}"`;
-  return `<!-- Email signature generated with SignatureStudio -->\n<table cellpadding="0" cellspacing="0" border="0" role="presentation" ${language}${full ? ` width="100%"` : ""} style="border-collapse:separate;border-spacing:0;${full ? "width:100%;" : ""}${ts(x)}">\n${rows}\n</table>`;
+  const credit = esc(t("Email signature generated with SignatureStudio")).replace(/--+/g, "—");
+  return `<!-- ${credit} -->\n<table cellpadding="0" cellspacing="0" border="0" role="presentation" ${language}${full ? ` width="100%"` : ""} style="border-collapse:separate;border-spacing:0;${full ? "width:100%;" : ""}${ts(x)}">\n${rows}\n</table>`;
 }
 
 /** Plain-text version for clipboard fallbacks and text-only email clients. */
@@ -615,17 +625,18 @@ export function renderPlainText(config: SignatureConfig): string {
   const d = config.details;
   const lines: string[] = [];
   if (d.fullName.trim()) lines.push(d.pronouns.trim() ? `${d.fullName.trim()} (${d.pronouns.trim()})` : d.fullName.trim());
-  const title = [d.jobTitle, d.department].map((s) => s.trim()).filter(Boolean).join(", ");
+  const title = [d.jobTitle, d.department].map((s) => s.trim()).filter(Boolean).join(rtl() ? "، " : ", ");
   if (title) lines.push(title);
   if (d.company.trim()) lines.push(d.company.trim());
+  const entry = (label: string, text: string) => `${label}${labelSuffix()} ${text}`;
   for (const item of contactItems(config)) {
-    lines.push(item.key === "whatsapp" ? `WhatsApp: ${item.href}` : `${item.word}: ${item.text}`);
+    lines.push(entry(item.word, item.key === "whatsapp" ? item.href : item.text));
   }
   const s = socialLinks(config);
-  if (s.length) lines.push(s.map((x) => `${x.meta.short}: ${x.href}`).join(" | "));
+  if (s.length) lines.push(s.map((x) => entry(x.meta.short, x.href)).join(" | "));
   // As in the HTML version: a button without a label is left out.
-  if (config.cta.enabled && config.cta.text.trim() && safeLink(config.cta.url)) lines.push(`${config.cta.text.trim()}: ${safeLink(config.cta.url)}`);
-  if (config.meeting.enabled && config.meeting.text.trim() && safeLink(config.meeting.url)) lines.push(`${config.meeting.text.trim()}: ${safeLink(config.meeting.url)}`);
+  if (config.cta.enabled && config.cta.text.trim() && safeLink(config.cta.url)) lines.push(entry(config.cta.text.trim(), safeLink(config.cta.url)));
+  if (config.meeting.enabled && config.meeting.text.trim() && safeLink(config.meeting.url)) lines.push(entry(config.meeting.text.trim(), safeLink(config.meeting.url)));
   if (config.disclaimer.enabled && config.disclaimer.text.trim()) lines.push("", config.disclaimer.text.trim());
   return `--\n${lines.join("\n")}`;
 }

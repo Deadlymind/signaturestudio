@@ -104,10 +104,12 @@ export function slugify(value: string, fallback = "signature"): string {
   return slug || fallback;
 }
 
-// Keep the original English filenames and the portable .signature.json suffix.
-// The Latin-only slug would discard an entire name in many other scripts.
+// Keep the conventional English slug for Latin names. A user may still enter
+// another script in the English UI, so never discard the non-Latin part.
 function fileStem(value: string, fallback = ""): string {
-  if (locale() === "en") return slugify(value);
+  if (locale() === "en" && !/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(value)) {
+    return slugify(value);
+  }
   const slug = value.normalize("NFC").toLocaleLowerCase(locale())
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
   return Array.from(slug).slice(0, 60).join("").replace(/-+$/, "") || fallback;

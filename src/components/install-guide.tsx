@@ -1,3 +1,4 @@
+import { GuideLine } from "@/components/guide-line";
 import { Info } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -15,12 +16,12 @@ export const INSTALL_GUIDES: Guide[] = [
     name: "Gmail",
     method: "Copy signature",
     steps: [
-      <>In SignatureStudio, click <strong>Copy signature</strong>.</>,
-      <>Open Gmail in a browser, click the <strong>gear icon</strong> → <strong>See all settings</strong>.</>,
-      <>On the <strong>General</strong> tab, scroll to <strong>Signature</strong> and click <strong>Create new</strong>. Give it a name.</>,
-      <>Click inside the signature box and paste with <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>V</kbd></bdi> (<bdi dir="ltr"><kbd>⌘</kbd>+<kbd>V</kbd></bdi> on Mac).</>,
-      <>Under <strong>Signature defaults</strong>, choose it for new emails and replies.</>,
-      <>Scroll to the bottom and click <strong>Save Changes</strong>.</>,
+      <GuideLine text="In SignatureStudio, click {copy}." labels={{ copy: "Copy signature" }} />,
+      <GuideLine text="Open Gmail in a browser. Click the {gear}, then {settings}." labels={{ gear: "gear icon", settings: "See all settings" }} />,
+      <GuideLine text="On the {general} tab, find {signature}, click {create} and name your signature." labels={{ general: "General", signature: "Signature", create: "Create new" }} />,
+      <GuideLine text="Click in the signature box and paste with {paste} or {macPaste} on Mac." />,
+      <GuideLine text="Under {defaults}, choose your signature for new messages and replies." labels={{ defaults: "Signature defaults" }} />,
+      <GuideLine text="Scroll to the bottom and click {save}." labels={{ save: "Save Changes" }} />,
     ],
     notes: [
       "Gmail limits signatures to 10,000 characters. SignatureStudio shows the current size and warns you if you go over.",
@@ -33,11 +34,11 @@ export const INSTALL_GUIDES: Guide[] = [
     name: "Outlook",
     method: "Copy signature",
     steps: [
-      <>Click <strong>Copy signature</strong> in SignatureStudio.</>,
-      <><strong>New Outlook / Outlook on the web:</strong> Settings (gear) → <strong>Accounts</strong> → <strong>Signatures</strong> → <strong>+ New signature</strong>.</>,
-      <><strong>Classic Outlook for Windows:</strong> File → Options → <strong>Mail</strong> → <strong>Signatures…</strong> → <strong>New</strong>.</>,
-      <><strong>Outlook for Mac:</strong> Outlook → Settings → <strong>Signatures</strong> → <strong>+</strong>.</>,
-      <>Paste into the editor with <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>V</kbd></bdi> / <bdi dir="ltr"><kbd>⌘</kbd>+<kbd>V</kbd></bdi>, set it as the default for new messages and replies, then <strong>Save</strong>.</>,
+      <GuideLine text="In SignatureStudio, click {copy}." labels={{ copy: "Copy signature" }} />,
+      <><strong>New Outlook / Outlook on the web:</strong> Settings (gear) → <strong>Accounts</strong> <span className="inline-block rtl:rotate-180">→</span> <strong>Signatures</strong> <span className="inline-block rtl:rotate-180">→</span> <strong>+ New signature</strong>.</>,
+      <><strong>Classic Outlook for Windows:</strong> File → Options → <strong>Mail</strong> <span className="inline-block rtl:rotate-180">→</span> <strong>Signatures…</strong> <span className="inline-block rtl:rotate-180">→</span> <strong>New</strong>.</>,
+      <><strong>Outlook for Mac:</strong> Outlook → Settings → <strong>Signatures</strong> <span className="inline-block rtl:rotate-180">→</span> <strong>+</strong>.</>,
+      <GuideLine text="Paste with {paste} or {macPaste} on Mac. Set the signature as the default for new messages and replies, then click {save}." labels={{ save: "Save" }} />,
     ],
     notes: [
       "Outlook for Windows uses Microsoft Word to render email: rounded corners are shown square and some spacing may differ slightly. The layout stays intact because it is built from tables.",
@@ -49,12 +50,12 @@ export const INSTALL_GUIDES: Guide[] = [
     name: "Apple Mail",
     method: "Copy signature",
     steps: [
-      <>Open the downloaded file with Safari, or click <strong>Copy signature</strong> in SignatureStudio using Safari.</>,
-      <>In Mail, go to <strong>Mail → Settings → Signatures</strong>.</>,
-      <>Select your account and click <strong>+</strong> to create a new signature.</>,
-      <><strong>Uncheck</strong> “Always match my default message font” — otherwise Mail overrides your fonts.</>,
-      <>Click into the preview area on the right, select the placeholder text and paste with <bdi dir="ltr"><kbd>⌘</kbd>+<kbd>V</kbd></bdi>.</>,
-      <>Close settings and choose the signature in the <strong>Choose Signature</strong> menu of each account.</>,
+      <GuideLine text="Open the downloaded file in Safari, or open SignatureStudio in Safari and click {copy}." labels={{ copy: "Copy signature" }} />,
+      <GuideLine text="In Apple Mail, go to {settings}." labels={{ settings: "Mail → Settings → Signatures" }} />,
+      <GuideLine text="Select your account and click {plus} to create a signature." labels={{ plus: "+" }} />,
+      <GuideLine text="Turn off “Always match my default message font” so Mail keeps your fonts." />,
+      <GuideLine text="Select the sample text in the preview pane and paste with {macPaste}." />,
+      <GuideLine text="Close settings. In each account’s {menu} menu, select your signature." labels={{ menu: "Choose Signature" }} />,
     ],
     notes: [
       "Images may not show in the settings preview until Mail downloads them — send yourself a test email to check.",
@@ -66,10 +67,10 @@ export const INSTALL_GUIDES: Guide[] = [
     name: "Thunderbird",
     method: "HTML source or file",
     steps: [
-      <>Click <strong>Download HTML</strong> in SignatureStudio and save the file somewhere permanent (Thunderbird reads it each time).</>,
-      <>Open <strong>☰ → Account Settings</strong> and select your email address.</>,
-      <>Option A: tick <strong>Use HTML</strong> and paste the code from <strong>Copy HTML source</strong> into the signature text box.</>,
-      <>Option B: tick <strong>Attach the signature from a file instead</strong> and choose the downloaded .html file.</>,
+      <GuideLine text="In SignatureStudio, click {download}. Keep the file in the same location so Thunderbird can read it each time." labels={{ download: "Download HTML" }} />,
+      <GuideLine text="Open {settings} and select your email address." labels={{ settings: "☰ → Account Settings" }} />,
+      <GuideLine text="Option A. Select {use}. In SignatureStudio, click {copy}, then paste the code into the signature box." labels={{ use: "Use HTML", copy: "Copy HTML" }} />,
+      <GuideLine text="Option B. Select {attach} and choose the downloaded .html file." labels={{ attach: "Attach the signature from a file instead" }} />,
       <>Close the tab — settings save automatically. Compose a new message to check it.</>,
     ],
     notes: [

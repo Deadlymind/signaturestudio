@@ -4,7 +4,6 @@ import { readField, writeField } from "./fields";
 import { HOME } from "./links";
 import { blankConfig, normalizeConfig } from "./normal";
 import type { FieldPath, SignatureConfig, SocialNetwork } from "./types";
-import { isRtl } from "./words";
 
 /** These pictures are for looking. `safeImage` keeps them out of everything that leaves the app. */
 export const SAMPLE_PHOTO = `${HOME}/sample/wren.png`;
@@ -155,16 +154,21 @@ export function shownConfig(config: SignatureConfig, sample: readonly FieldPath[
   if (!sample.length || language === "en") return config;
   let shown = config;
   for (const path of stillSample(config, sample)) shown = writeField(shown, path, t(readField(config, path)));
-  // The example of a language that reads from the right starts there too.
-  if (isRtl(config.language || language) && config.style.alignment === "left" && sample.includes("details.fullName")) shown = { ...shown, style: { ...shown.style, alignment: "right" } };
   return shown;
 }
 
 /** The example with the look of somebody's signature. It shows the layouts while nothing is written yet. */
 export const exampleLike = ({ templateId, style, language: own }: SignatureConfig, language: string): SignatureConfig => ({ ...shownConfig(sampleConfig(), SAMPLE_FIELDS, language), templateId, style, language: own });
 
-/** Fields from storage that belong to the example, or none. */
-export const sampleFieldsOf = (value: unknown): FieldPath[] => (Array.isArray(value) ? SAMPLE_FIELDS.filter((path) => value.includes(path)) : []);
+/** Addresses and numbers that nobody else has. They give the example away. */
+const UNMISTAKABLE: readonly FieldPath[] = ["details.email", "details.phone", "details.website", "details.photoUrl", "details.logoUrl", "cta.url", "meeting.url", "banner.imageUrl", "banner.linkUrl"];
+
+/**
+ * What belongs to the example in a signature from storage or from a file: the fields that are noted there, and those
+ * that give themselves away. The classic design only notes the words, and a file notes nothing.
+ */
+export const sampleFieldsOf = (config: SignatureConfig, noted?: unknown): FieldPath[] =>
+  SAMPLE_FIELDS.filter((path) => (Array.isArray(noted) && noted.includes(path)) || (UNMISTAKABLE.includes(path) && SEEDS.includes(readField(config, path))));
 
 /** True for the example of either version, as long as nobody has changed it. */
 export const isUntouched = (config: SignatureConfig): boolean => {

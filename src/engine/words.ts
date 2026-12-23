@@ -42,6 +42,9 @@ export const wordsOf = (language: string): Words => WORDS[language] ?? WORDS.en;
 
 export const isRtl = (language: string): boolean => language === "ar" || language === "ur";
 
+/** The side on which a line begins. */
+export const startOf = (language: string): "left" | "right" => (isRtl(language) ? "right" : "left");
+
 /** The colon after a label. French sets a space before it, Japanese and Chinese have a wide one. */
 export const colonOf = (language: string): string => (language === "fr" ? "\u00a0:" : language === "ja" || language === "zh" ? "：" : ":");
 

@@ -14,10 +14,10 @@ export function renderSignature(config: SignatureConfig, options: RenderOptions 
   const says = x.keep.size > 0 || /<img/.test(core) || core.replace(/<[^>]*>|&nbsp;/g, "").trim() !== "";
   const rows = [says && core, banner(x), disclaimer(x)]
     .filter(Boolean)
-    .map((block, i) => `<tr><td${x.rtl ? ` align="${x.align}"` : alignAttr(x.align)} style="${above(i && x.gap + 4)}">${block}</td></tr>`);
+    .map((block, i) => `<tr><td${alignAttr(x.align)} style="${above(i && x.gap + 4)}">${block}</td></tr>`);
   if (!rows.length) return "";
   // Only a table as wide as the message can stand in its middle or at its far side.
-  const full = x.align !== "left" || x.rtl;
+  const full = x.align !== "";
   return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" lang="${x.language}" dir="${x.rtl ? "rtl" : "ltr"}"${full ? ' width="100%"' : ""} style="border-collapse:separate;border-spacing:0;${full ? "width:100%;" : ""}${textStyle(x)}">\n${rows.join("\n")}\n</table>`;
 }
 

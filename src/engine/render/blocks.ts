@@ -13,7 +13,7 @@
 import { mix, textOn } from "../colour";
 import { displayUrl, esc, mailHref, mapHref, safeLink, telHref, whatsappHref } from "../links";
 import { CONTACT_ICONS, type ContactKey, iconUrl, NETWORKS, socialHref, WHATSAPP_BRAND } from "../networks";
-import type { Alignment, FieldPath } from "../types";
+import type { FieldPath } from "../types";
 import { type Ctx, has, mark, part } from "./context";
 
 interface TextOptions {
@@ -40,8 +40,10 @@ export function table(rows: string, { style = "", attrs = "" }: { style?: string
   return `<table cellpadding="0" cellspacing="0" border="0" role="presentation"${attrs} style="border-collapse:separate;border-spacing:0;${style}">${rows}</table>`;
 }
 
-export const alignAttr = (align: Alignment): string => (align === "left" ? "" : ` align="${align}"`);
-export const tableAlign = (align: Alignment): string => (align === "center" ? ' align="center"' : "");
+/** A side, or "" for the one where the lines begin anyway. */
+type Side = Ctx["align"];
+export const alignAttr = (align: Side): string => (align ? ` align="${align}"` : "");
+export const tableAlign = (align: Side): string => (align === "center" ? ' align="center"' : "");
 const px = (n: number): string => (n ? `${n}px` : "0");
 /** Room above a cell. */
 export const above = (gap: number): string => `padding:${gap ? `${gap}px 0 0 0` : "0"};`;
@@ -53,7 +55,7 @@ export const startSide = (x: Ctx): string => (x.rtl ? "right" : "left");
 export const nothing = "font-size:0;line-height:0;";
 
 /** Lines, pictures and tables below each other. Empty ones leave no gap behind. */
-export function stack(blocks: readonly (string | Line | false)[], gap: number, align: Alignment = "left"): string {
+export function stack(blocks: readonly (string | Line | false)[], gap: number, align: Side = ""): string {
   const rows = blocks.filter(Boolean).map((block, i) => {
     const { words, style } = typeof block === "object" ? block : { words: block, style: "" };
     return `<tr><td${alignAttr(align)} style="${above(i && gap)}${style}">${words}</td></tr>`;
@@ -107,7 +109,7 @@ export function banner(x: Ctx): string {
 /* --------------------------------------------------------------- the name */
 
 interface IdentityOptions {
-  align?: Alignment;
+  align?: Side;
   nameColor?: string;
   companyColor?: string;
   showCompany?: boolean;
@@ -191,7 +193,7 @@ function contactLink(x: Ctx, item: ContactItem): string {
 }
 
 /** One line for each way to reach the person. */
-export function contactsStacked(x: Ctx, items = contactItems(x), align: Alignment = "left"): string {
+export function contactsStacked(x: Ctx, items = contactItems(x), align: Side = ""): string {
   if (!items.length) return "";
   const icons = x.s.contactLabelStyle === "icon";
   const rows = items.map((item, i) => {
@@ -243,7 +245,7 @@ export const socialLinks = (x: Pick<Ctx, "c">) =>
     return href ? [{ network: one.network, href, meta: NETWORKS[one.network] }] : [];
   });
 
-export function socials(x: Ctx, align: Alignment = "left", most = x.s.socialIconSize): string | Line {
+export function socials(x: Ctx, align: Side = "", most = x.s.socialIconSize): string | Line {
   const list = socialLinks(x);
   if (!list.length) return "";
   const mode = x.s.socialIconStyle;
@@ -275,7 +277,7 @@ function button(x: Ctx, path: "cta.text" | "meeting.text", text: string, href: s
   return `<td${part(x, "button")}${filled ? ` bgcolor="${x.accent}"` : ""} style="${filled ? `background-color:${x.accent};` : ""}${edge}${textStyle(x, { color, bold: true })}">${link(x, href, esc(text), color, path)}</td>`;
 }
 
-export function buttons(x: Ctx, align: Alignment = "left"): string {
+export function buttons(x: Ctx, align: Side = ""): string {
   const { cta, meeting } = x.c;
   const [first, second] = [
     { path: "cta.text", ...cta, href: safeLink(cta.url) } as const,
@@ -296,6 +298,6 @@ export function disclaimer(x: Ctx): string {
 
 /** Name, ways to reach, networks and buttons: the column most layouts share. */
 export function infoColumn(x: Ctx, o: IdentityOptions = {}): string {
-  const align = o.align ?? "left";
+  const align = o.align ?? "";
   return stack([identity(x, { align, ...o }), contactsStacked(x, undefined, align), socials(x, align), buttons(x, align)], x.gap, align);
 }

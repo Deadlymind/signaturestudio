@@ -38,15 +38,21 @@ function read(place: Place, key: string): unknown {
 /** A stored draft, checked field by field. */
 export function normalizeWork(input: unknown): Work {
   const data = isObj(input) ? input : {};
-  return { config: normalizeConfig(data.config), activeId: typeof data.activeId === "string" ? data.activeId : null, sample: sampleFieldsOf(data.sample) };
+  const config = normalizeConfig(data.config);
+  return { config, activeId: typeof data.activeId === "string" ? data.activeId : null, sample: sampleFieldsOf(config, data.sample) };
 }
 
 /** The signature that is open in the classic design, or null when there is none or when it is only its example. */
 export function classicWork(place: Place): Work | null {
   const data = read(place, CLASSIC.current);
   if (!isObj(data) || !isObj(data.config)) return null;
-  const work = normalizeWork({ ...data, sample: read(place, CLASSIC.sample) });
-  return !work.activeId && isUntouched(work.config) ? null : work;
+  const noted = read(place, CLASSIC.sample);
+  const work = normalizeWork({ ...data, sample: noted });
+  if (!work.activeId && isUntouched(work.config)) return null;
+  // As long as nobody has picked a side, the classic design notes it among the texts and follows the language.
+  const { style } = work.config;
+  const open = Array.isArray(noted) && noted.includes("style.alignment") && style.alignment === "left";
+  return open ? { ...work, config: { ...work.config, style: { ...style, alignment: "" } } } : work;
 }
 
 export type Saved = SavedSignature & { sample: FieldPath[] };
@@ -64,8 +70,9 @@ export function savedOf(text: string | null): Saved[] {
   for (const [i, one] of data.entries()) {
     if (!isObj(one)) continue;
     const id = typeof one.id === "string" && one.id && !list.some((other) => other.id === one.id) ? one.id : `restored-${i}`;
+    const config = normalizeConfig(one.config);
     const at = typeof one.updatedAt === "string" && !Number.isNaN(Date.parse(one.updatedAt)) ? one.updatedAt : new Date(0).toISOString();
-    list.push({ id, name: typeof one.name === "string" ? one.name.slice(0, 80).trim() : "", updatedAt: at, config: normalizeConfig(one.config), sample: sampleFieldsOf(one.sample) });
+    list.push({ id, name: typeof one.name === "string" ? one.name.slice(0, 80).trim() : "", updatedAt: at, config, sample: sampleFieldsOf(config, one.sample) });
   }
   return list;
 }

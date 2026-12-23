@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { examine, findingsOf, fixAll, surprises } from "@/engine/checks";
 import { renderSignature } from "@/engine/render";
 import { SAMPLE_FIELDS, stillSample } from "@/engine/sample";
+import type { FieldPath, SignatureConfig } from "@/engine/types";
 import { CLASSIC, classicSaved, classicWork, isFresh, joined, KEYS, newWork, normalizeWork, putBack, readProgram, readSettings, type Saved, savedOf, settingsFile, textOfSaved, written } from "./keep";
 
 /** Word for word what the classic design writes into localStorage for somebody who has changed the example. */
@@ -67,7 +69,34 @@ describe("the signature that is open in the classic design", () => {
     expect(work?.config.socials.slice(0, 3)).toEqual(socials);
     expect(work?.config.socials).toHaveLength(14);
     // What nobody had changed yet is still known to be the example's.
-    expect(work && stillSample(work.config, work.sample)).toEqual(["details.address", "cta.text", "banner.alt", "banner.imageUrl"]);
+    expect(work && stillSample(work.config, work.sample)).toEqual(["details.address", "cta.text", "meeting.url", "banner.alt", "banner.imageUrl"]);
+  });
+
+  it("stays on the side where it stood, also in Arabic", () => {
+    const side = (alignment: string, noted: unknown) => classicWork(place({ [CLASSIC.current]: { config: { ...old, style: { ...old.style, alignment } }, activeId: null }, [CLASSIC.sample]: noted }))?.config.style.alignment;
+    // As long as nobody has picked a side, the classic design notes it and follows the language.
+    expect(side("left", ["cta.text", "style.alignment"])).toBe("");
+    expect([side("left", []), side("left", null), side("center", []), side("right", [])]).toEqual(["left", "left", "center", "right"]);
+  });
+
+  it("does not take the example's photo, logo, website and button for somebody's own", () => {
+    // Three lines typed over in the classic design. It only notes words, and nothing at all for a signature with a name.
+    const begun = { ...oldExample, details: { ...oldExample.details, fullName: "Tilda O'Brien", email: "tilda@coppersteam.example", phone: "+44 113 496 0101" } };
+    const words = oldFields.filter((path) => path !== "details.fullName");
+    const open = classicWork(place({ [CLASSIC.current]: { config: begun, activeId: null }, [CLASSIC.sample]: words }));
+    const [saved] = classicSaved(place({ [CLASSIC.saved]: [{ id: "a", name: "Work", updatedAt: "2025-11-03T09:41:00.000Z", config: begun }] }));
+    const said = (one: { config: SignatureConfig; sample: FieldPath[] } | null) => (one ? surprises(findingsOf(examine({ config: one.config, sample: one.sample, language: "en", today: "2026-12-23" }))) : []);
+    const strange = ["These networks lead to the pages of the example: LinkedIn, X (Twitter), Instagram.", "Button: it still leads to the example.", "Still from the example: Photo.", "Still from the example: Logo."];
+    expect(said(open).map((one) => one.text)).toEqual(["Still from the example: job title, company, website, address.", ...strange]);
+    // Anybody may be called Avery Morgan or work at 500 Market Street, but not at northwind.studio.
+    expect(said(saved).map((one) => one.text)).toEqual(["Still from the example: website.", ...strange]);
+    // It is offered to take them out, one by one, and never done without asking.
+    expect(fixAll(said(saved))).toEqual([]);
+    const clean = said(saved).reduce((config, one) => (one.fix ? one.fix.apply(config) : config), saved.config);
+    expect(renderSignature(saved.config)).toMatch(/randomuser\.me.*northwind/s);
+    expect(renderSignature(clean)).not.toMatch(/randomuser|placehold|northwind|avery/);
+    expect(renderSignature(clean)).toContain("tilda@coppersteam.example");
+    expect(said({ ...saved, config: clean })).toEqual([]);
   });
 
   it("looks the way it did: same layout, same words, same links", () => {
@@ -106,7 +135,7 @@ describe("the list of saved signatures", () => {
 
   it("is read as the classic design wrote it", () => {
     const [work, blank] = classicSaved(place({ [CLASSIC.saved]: [entry, { ...entry, id: "b", name: "  " }] }));
-    expect(work).toMatchObject({ id: "a", name: "Work", updatedAt: entry.updatedAt, sample: [], config: { templateId: "executive", details: old.details } });
+    expect(work).toMatchObject({ id: "a", name: "Work", updatedAt: entry.updatedAt, sample: ["meeting.url", "banner.imageUrl"], config: { templateId: "executive", details: old.details } });
     expect(blank.name).toBe("");
   });
   it("leaves out what is broken and keeps the rest", () => {

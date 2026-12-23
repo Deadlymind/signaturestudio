@@ -57,7 +57,8 @@ export interface SignatureStyle {
   photoSize: number;
   photoShape: PhotoShape;
   logoWidth: number;
-  alignment: Alignment;
+  /** A side of the letter that somebody has picked, or "": the side where the language of the signature begins. */
+  alignment: Alignment | "";
   spacing: number;
   socialIconStyle: SocialIconStyle;
   socialIconSize: number;

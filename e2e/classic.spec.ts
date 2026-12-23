@@ -42,6 +42,10 @@ test("a signature goes on in the other design, and each design keeps its own", a
   await expect(here(page, "Phone")).toHaveValue("+49 (0)30 123456");
   await expect(page.locator(".toolbar-title")).toHaveText("Office");
   await expect(page.locator(".toolbar-state")).toHaveText("Kept in this browser");
+  // What the example over there has left in it is not taken for her own: words, networks, button and pictures.
+  for (const text of ["Still from the example: job title, company, website, address.", "Button: it still leads to the example.", "Still from the example: Photo.", "Still from the example: Logo."]) {
+    await expect(page.locator(".trouble").getByText(text, { exact: true })).toBeVisible();
+  }
   await shoot(page, "2-opened");
   // What changes in the first second after opening counts as the work of the page.
   await page.waitForTimeout(1200);

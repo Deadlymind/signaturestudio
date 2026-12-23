@@ -42,7 +42,7 @@ export function blankConfig(): SignatureConfig {
       photoSize: 96,
       photoShape: "circle",
       logoWidth: 120,
-      alignment: "left",
+      alignment: "",
       spacing: 12,
       socialIconStyle: "text",
       socialIconSize: 20,

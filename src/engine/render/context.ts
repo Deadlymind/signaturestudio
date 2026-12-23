@@ -3,7 +3,7 @@ import { textOn } from "../colour";
 import { inLanguage, readField } from "../fields";
 import { safeImage } from "../links";
 import type { Alignment, FieldPath, PictureKind, SignatureConfig, SignatureDetails, SignatureStyle, TemplateId } from "../types";
-import { colonOf, isRtl, type Words, wordsOf } from "../words";
+import { colonOf, isRtl, startOf, type Words, wordsOf } from "../words";
 
 export interface RenderOptions {
   layout?: TemplateId;
@@ -33,7 +33,8 @@ export interface Ctx {
   gap: number;
   lineGap: number;
   colGap: number;
-  align: Alignment;
+  /** The side of the letter, or "" when that is the left and the lines begin there anyway. From right to left it is always said. */
+  align: Alignment | "";
   language: string;
   rtl: boolean;
   words: Words;
@@ -53,6 +54,8 @@ export function contextOf(config: SignatureConfig, options: RenderOptions = {}):
   const language = config.language || options.language || "en";
   const c = inLanguage(config, language);
   const s = c.style;
+  const rtl = isRtl(language);
+  const side = s.alignment || startOf(language);
   return {
     c,
     d: c.details,
@@ -67,9 +70,9 @@ export function contextOf(config: SignatureConfig, options: RenderOptions = {}):
     gap: s.spacing,
     lineGap: Math.max(1, Math.round(s.spacing / 4)),
     colGap: Math.round(s.spacing * 1.6),
-    align: s.alignment,
+    align: side === "left" && !rtl ? "" : side,
     language,
-    rtl: isRtl(language),
+    rtl,
     words: wordsOf(language),
     colon: colonOf(language),
     today: options.today ?? today(),

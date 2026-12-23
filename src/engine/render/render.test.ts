@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { inLanguage } from "../fields";
 import { stylesOf, tokens } from "../html";
 import { LAYOUTS } from "../looks";
 import { blankConfig } from "../normal";
@@ -153,6 +154,30 @@ describe("languages", () => {
     expect(html).toMatch(/^<table [^>]*lang="ar" dir="rtl" width="100%"/);
     expect(html).toContain("border-right:2px solid");
     expect(html).toContain('<span dir="ltr">+44 20 7946 0118</span>');
+  });
+
+  it("stands where its language begins, until somebody picks a side", () => {
+    const side = (config: SignatureConfig, language: string) => {
+      const cell = tokens(renderSignature(config, { language })).find((token) => token.kind === "open" && token.tag === "td");
+      return cell?.kind === "open" ? (cell.attrs.align ?? "left") : "";
+    };
+    const free = wren();
+    expect(["en", "de", "ar", "ur"].map((language) => side(free, language))).toEqual(["left", "left", "right", "right"]);
+    // Nor does it matter in which language the app is: this is the Arabic version of an English signature.
+    const both: SignatureConfig = { ...free, language: "en", variants: [{ language: "ar", texts: { "details.fullName": "ليلى منصور" } }] };
+    expect([side(both, "ar"), side(inLanguage(both, "ar"), "en")]).toEqual(["left", "right"]);
+    for (const alignment of ["left", "center", "right"] as const) expect(side({ ...free, style: { ...free.style, alignment } }, "ar")).toBe(alignment);
+  });
+
+  it.each(LAYOUTS.map(({ id }) => id))("puts every row of the layout %s on the far side, in both directions", (layout) => {
+    const sides = (language: string, alignment: "left" | "right") => {
+      const html = renderSignature({ ...full(), style: { ...full().style, alignment } }, { language, layout });
+      return tokens(html).flatMap((token) => (token.kind === "open" && token.tag === "td" ? [token.attrs.align ?? "none"] : []));
+    };
+    const english = sides("en", "right");
+    expect(english).toContain("right");
+    const mirrored: Record<string, string> = { left: "right", right: "left" };
+    expect(sides("ar", "left").map((side) => mirrored[side] ?? side)).toEqual(english);
   });
 
   it("has words for every language", () => {

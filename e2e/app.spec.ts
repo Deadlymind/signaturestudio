@@ -365,6 +365,23 @@ test("a signature speaks several languages", async ({ page, context }) => {
   await expect(line(page, "details.jobTitle")).toHaveText("Head of Return Flights");
 });
 
+test("a signature in Arabic stays on its side when somebody writes into it", async ({ page, context }) => {
+  // It stood on the right while it was the example, and jumped to the left with the first letter of a name.
+  await page.addInitScript(() => localStorage.setItem("loadout.language", "ar"));
+  await open(page);
+  const photo = page.locator(".canvas .sig img").first();
+  const place = async () => Math.round((await photo.boundingBox())?.x ?? 0);
+  const before = await place();
+  await page.locator('#panel-body [data-path="details.fullName"]').fill("ليلى منصور");
+  await expect(line(page, "details.fullName")).toHaveText("ليلى منصور");
+  expect(await place()).toBe(before);
+  await shoot(page, "app-arabic");
+  await page.locator(".out-copy").click();
+  const { html } = await pasteIntoMail(context);
+  expect(html).toContain("ليلى منصور");
+  expect(html).toMatch(/^<table[^>]* dir="rtl"[^>]*>\s*<tr><td align="right"/);
+});
+
 test("a banner ends on its day", async ({ page, context }) => {
   await website(context);
   await open(page);

@@ -9,7 +9,7 @@ import { htmlFile, letterFile, outlookFolder } from "@/engine/out";
 import { programOf } from "@/engine/programs";
 import type { Reading } from "@/engine/read";
 import { renderPlainText, renderSignature } from "@/engine/render";
-import { exampleLike, freshConfig } from "@/engine/sample";
+import { exampleLike, freshConfig, sampleFieldsOf } from "@/engine/sample";
 import { fileStems } from "@/engine/team";
 import type { FieldPath, PictureKind, SignatureConfig } from "@/engine/types";
 import { makeZip } from "@/engine/zip";
@@ -166,7 +166,7 @@ export function Editor() {
       return void toast.error(t("The file could not be opened"), { description: t(reason) });
     }
     setOpen(null);
-    doc.set({ config: found.config, activeId: null, sample: [] });
+    doc.set({ config: found.config, activeId: null, sample: sampleFieldsOf(found.config) });
     toast.success(t("Opened “{name}”", { name: found.name || t("Untitled signature") }), { action: { label: t("Undo"), onClick: doc.undo } });
   };
   const intake = useIntake({
@@ -423,7 +423,7 @@ export function Editor() {
           onPick={() => pickFile()}
           onTake={(next) => {
             setOpen(null);
-            doc.set({ config: next, activeId: null, sample: [] });
+            doc.set({ config: next, activeId: null, sample: sampleFieldsOf(next) });
             toast.success(t("Your old lines are in the new signature"), { action: { label: t("Undo"), onClick: doc.undo } });
           }}
           onClose={() => setOpen(null)}

@@ -6,8 +6,10 @@ import { FONT_OPTIONS, INKS, layoutOf } from "@/engine/looks";
 import { blankConfig, LIMITS } from "@/engine/normal";
 import { socialLinks } from "@/engine/render/blocks";
 import type { SignatureStyle } from "@/engine/types";
+import { startOf } from "@/engine/words";
 import { t } from "@/i18n";
 import { ColourField, Segments, SelectField, SliderField } from "@/parts/Fields";
+import { useLocale } from "@/use-locale";
 import { useEditing } from "./editing";
 
 /** Colours that can be read on white and in the dark, and any other. */
@@ -30,6 +32,7 @@ function Inks({ value, onChange }: { value: string; onChange: (colour: string) =
 
 export function LookPanel() {
   const { config, findings, change } = useEditing();
+  const language = useLocale();
   const { style } = config;
   const layout = layoutOf(config.templateId);
   const set = (next: Partial<SignatureStyle>, label?: string) => change((now) => ({ ...now, style: { ...now.style, ...next } }), label);
@@ -115,7 +118,7 @@ export function LookPanel() {
       <div className="fields">
         <Segments
           label="Place in the letter"
-          value={style.alignment}
+          value={style.alignment || startOf(config.language || language)}
           options={[
             { value: "left", label: "Left", icon: AlignLeft },
             { value: "center", label: "Middle", icon: AlignCenter },

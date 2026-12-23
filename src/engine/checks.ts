@@ -200,8 +200,11 @@ function pictures(look: Look, shown: readonly Shown[], all: number, icons: reado
     if (!wanted) continue;
     const what = t(name);
     const add = (id: string, level: Finding["level"], text: string, fix?: Fix) => findings.push({ id: `${kind}-${id}`, level, text, target: path, fix });
-    if (isOurs(raw)) {
-      add("example", onlyLooking(look) ? "note" : "warn", t("{what}: this one belongs to the example. It is left out when you copy.", { what }), { label: t("Remove it"), apply: (now) => writeField(now, path, "") });
+    const ours = isOurs(raw);
+    if (ours || stillSample(config, look.sample ?? []).includes(path)) {
+      // The pictures of the classic example are on other people's servers, so they would go out with every letter.
+      const text = ours ? t("{what}: this one belongs to the example. It is left out when you copy.", { what }) : t("Still from the example: {list}.", { list: what });
+      add("example", onlyLooking(look) ? "note" : "warn", text, { label: t("Remove it"), apply: (now) => writeField(now, path, "") });
       continue;
     }
     if (config.local[kind] && !safeImage(raw)) {

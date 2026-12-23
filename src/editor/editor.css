@@ -1329,3 +1329,19 @@ img.crop-rounded {
     box-shadow: 0 0 0 4px Highlight;
   }
 }
+
+/* The seven checks: their names and results are never torn, and share a wide line as they need it. */
+html:not([lang="en"]) .checks-row li button > span {
+  font-size: 0.9375rem;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+@media (min-width: 700px) {
+  html:not([lang="en"]) .checks-row ul {
+    grid-template-columns: repeat(7, minmax(min-content, 1fr));
+  }
+  html:not([lang="en"]) .checks-row li button {
+    gap: 7px;
+    padding-inline: 9px;
+  }
+}

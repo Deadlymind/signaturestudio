@@ -5,6 +5,9 @@ import { t } from "@/i18n";
 import { useLocale } from "@/use-locale";
 import "./parts.css";
 
+/** A full stop after a key could begin the next line. An invisible joiner keeps it with the key. */
+const held = (part: string, index: number) => (index ? part.replace(/^(?=[\u00a0\u202f]?[\p{Pe}\p{Pf}\p{Po}])/u, "\u2060") : part);
+
 /** A sentence with the names of buttons in it. It is translated as a whole, so that they can move within it. */
 export function StepLine({ text, labels = {} }: { text: string; labels?: Readonly<Record<string, string>> }) {
   useLocale();
@@ -13,7 +16,7 @@ export function StepLine({ text, labels = {} }: { text: string; labels?: Readonl
       {t(text)
         .split(/(\{\w+\})/)
         .map((part, index) => {
-          if (!/^\{\w+\}$/.test(part)) return part;
+          if (!/^\{\w+\}$/.test(part)) return held(part, index);
           const slot = part.slice(1, -1);
           if (slot === "paste" || slot === "macPaste") {
             return (

@@ -400,7 +400,7 @@ export function Editor() {
 
         {/* Drawn once more where nobody sees it, in the width a small phone has. */}
         <div className="probe" ref={probe} style={{ width: PHONE_ROOM }} aria-hidden="true" inert>
-          <SignatureView html={renderSignature(calm, options)} label="" />
+          <SignatureView html={renderSignature(calm, options)} />
         </div>
       </div>
 

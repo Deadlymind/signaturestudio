@@ -193,31 +193,34 @@ button:disabled {
 .sig * {
   box-sizing: content-box;
 }
+/* The air above and below is more to aim at. It moves nothing, because these lines stand in running text. */
 .sig [data-field][contenteditable] {
+  padding-block: 4px;
   cursor: text;
   outline: none;
   border-radius: 1px;
   background-image: linear-gradient(var(--field), var(--field));
   background-repeat: no-repeat;
-  background-position: 0 100%;
+  background-position: 0 calc(100% - 3px);
   background-size: 100% 0;
+}
+/* These two stand closest together. */
+.sig [data-field="details.jobTitle"][contenteditable] {
+  padding-block: 5px 3px;
+}
+.sig [data-field="details.company"][contenteditable] {
+  padding-block: 3px 5px;
 }
 .sig [data-field][contenteditable]:hover {
   background-size: 100% 1px;
 }
 .sig [data-field][contenteditable]:focus {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 0;
 }
 .sig [data-field][contenteditable]:empty::before {
   content: attr(data-hint);
   opacity: 0.62;
-}
-@media (pointer: coarse) {
-  /* A little more to aim at, without moving anything. */
-  .sig [data-field][contenteditable] {
-    padding-block: 5px;
-  }
 }
 
 .visually-hidden {

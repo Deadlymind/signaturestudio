@@ -15,7 +15,7 @@ function Choice({ layout, config, options, name, onChoose }: { layout: Layout; c
     <label className="choice" title={t(layout.description)}>
       <input type="radio" name={name} value={layout.id} checked={config.templateId === layout.id} onChange={onChoose} />
       <span className="choice-picture" ref={fit}>
-        <SignatureView html={renderSignature(config, { ...options, layout: layout.id })} label="" follows />
+        <SignatureView html={renderSignature(config, { ...options, layout: layout.id })} follows />
       </span>
       <span className="choice-name">{layout.name}</span>
     </label>

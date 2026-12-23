@@ -30,6 +30,31 @@ export function useMedia(query: string): boolean {
 export const stillness = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
+ * Makes a signature smaller when its longest words need more room than there is, as phones do with
+ * wide letters: the element gets --fit, and the zoom of the signature in it does the rest.
+ */
+export function useShrink(): RefCallback<HTMLElement> {
+  return useCallback((element: HTMLElement | null) => {
+    if (!element) return;
+    const fit = () => {
+      const inner = element.querySelector<HTMLElement>(".sig");
+      if (!inner) return;
+      element.style.setProperty("--fit", "1");
+      const share = inner.clientWidth / inner.scrollWidth;
+      if (share < 1) element.style.setProperty("--fit", `${Math.floor(share * 1000) / 1000}`);
+    };
+    const sizes = new ResizeObserver(fit);
+    const words = new MutationObserver(fit);
+    sizes.observe(element);
+    words.observe(element, { childList: true, characterData: true, subtree: true });
+    return () => {
+      sizes.disconnect();
+      words.disconnect();
+    };
+  }, []);
+}
+
+/**
  * Draws something as if there were `room` pixels, whatever room there is: the element's own style
  * gets --fit, and `zoom: var(--fit)` on what is inside does the rest.
  */

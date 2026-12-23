@@ -4,6 +4,8 @@ import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { renderSignature, type RenderOptions } from "@/engine/render";
 import type { SignatureConfig } from "@/engine/types";
 import { t } from "@/i18n";
+import { useShrink } from "@/parts/hooks";
+import { pictureFrom } from "@/parts/pictures";
 import { SignatureView } from "@/parts/SignatureView";
 import { PARTS } from "./anatomy";
 
@@ -18,9 +20,11 @@ interface AnatomyProps {
 export function Anatomy({ config, options, code }: AnatomyProps) {
   const [chosen, setChosen] = useState("width");
   const stage = useRef<HTMLDivElement>(null);
+  const shrink = useShrink();
   // The layout with every part in it, whatever is chosen above.
   const html = renderSignature(config, { ...options, layout: "classic" });
-  const real = renderSignature({ ...config, templateId: "classic" }, { language: options.language });
+  // The pictures of the example are never copied, but here somebody wants to see how one is written.
+  const real = renderSignature({ ...config, templateId: "classic" }, { language: options.language, picture: pictureFrom(config.local) });
   const part = PARTS.find((one) => one.id === chosen) ?? PARTS[0];
 
   // A frame is laid around the chosen part, without touching the signature itself.
@@ -67,7 +71,9 @@ export function Anatomy({ config, options, code }: AnatomyProps) {
           <p>Mail programs understand far less than browsers. Point at a part to read why it is made the way it is.</p>
         </div>
         <div className="anatomy-stage" ref={stage} onPointerMove={point} onPointerDown={point}>
-          <SignatureView html={html} label={t("The signature, taken apart")} follows />
+          <div ref={shrink}>
+            <SignatureView html={html} label={t("The signature, taken apart")} follows />
+          </div>
           <div ref={frame} className="anatomy-frame" aria-hidden="true" />
         </div>
         <div className="anatomy-parts">

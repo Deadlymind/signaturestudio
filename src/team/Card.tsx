@@ -84,7 +84,7 @@ export function Card({ design, sample, team, person, language }: CardProps) {
         </button>
       </div>
       <div className="probe" ref={probe} style={{ width: PHONE_ROOM }} aria-hidden="true" inert>
-        <SignatureView html={html} label="" />
+        <SignatureView html={html} />
       </div>
     </section>
   );

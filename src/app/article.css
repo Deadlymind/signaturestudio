@@ -101,49 +101,6 @@
   margin-top: 8px;
   color: var(--muted);
 }
-.steps {
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-.steps li {
-  position: relative;
-  max-width: 38em;
-  padding-block: 7px;
-  padding-inline-start: 44px;
-  counter-increment: step;
-}
-.steps li::before {
-  content: counter(step);
-  position: absolute;
-  inset-inline-start: 0;
-  top: 5px;
-  color: var(--red);
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: 1.5rem;
-  line-height: 1.2;
-  font-variant-numeric: lining-nums;
-}
-.steps-note {
-  max-width: 38em;
-  margin-top: 12px;
-  padding-inline-start: 44px;
-  color: var(--muted);
-  font-size: 1.05rem;
-}
-kbd {
-  display: inline-block;
-  min-width: 1.6em;
-  padding: 0 0.4em 0.05em;
-  border: 1px solid var(--field);
-  border-bottom-width: 3px;
-  border-radius: 3px;
-  background: var(--paper);
-  font: 600 0.88em/1.4 var(--sans);
-  text-align: center;
-}
 .support {
   margin-top: clamp(28px, 4vw, 52px);
   scroll-margin-top: 24px;

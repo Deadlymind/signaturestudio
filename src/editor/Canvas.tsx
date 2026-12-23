@@ -8,6 +8,7 @@ import { renderSignature } from "@/engine/render";
 import type { FieldPath, SignatureConfig } from "@/engine/types";
 import { locale, t } from "@/i18n";
 import { Segments, Switch } from "@/parts/Fields";
+import { useMedia } from "@/parts/hooks";
 import { pictureFrom } from "@/parts/pictures";
 import { SignatureView } from "@/parts/SignatureView";
 import { Written } from "@/parts/Written";
@@ -39,7 +40,9 @@ interface CanvasProps {
 /** The letter with the signature under it. Every line of the signature can be written in right here. */
 export function Canvas({ config, language, html, view, onView, onWrite, read }: CanvasProps) {
   const [full, setFull] = useState(false);
-  const [size, setSize] = useState(2);
+  const roomy = useMedia("(min-width: 1500px) and (min-height: 1000px)");
+  const [chosen, setSize] = useState<number | null>(null);
+  const size = chosen ?? (roomy ? 2 : 1);
   const options = useMemo(() => ({ language, keep: KEEP }), [language]);
   const dark = view === "dark";
   const through = useCallback((drawn: string) => (dark ? darken(drawn, full ? "full" : "partial") : drawn), [dark, full]);

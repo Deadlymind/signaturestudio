@@ -4,7 +4,6 @@ import { ClipboardCopy, CodeXml, Download, FileJson, FolderArchive, Mail, TextQu
 import Link from "next/link";
 import type { Finding } from "@/engine/checks";
 import { PROGRAMS, type ProgramId, programOf } from "@/engine/programs";
-import { t } from "@/i18n";
 import { Keys } from "@/kit";
 import { SelectField } from "@/parts/Fields";
 import { Steps } from "@/parts/StepLine";
@@ -79,9 +78,12 @@ export function Out({ programId, onProgram, ways, trouble }: OutProps) {
             ] as const
           ).map(([Icon, label, run, hint]) => (
             <li key={label}>
-              <button type="button" onClick={run} title={hint ? t(hint) : undefined}>
+              <button type="button" onClick={run}>
                 <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
-                <span>{label}</span>
+                <span>
+                  <span>{label}</span>
+                  {hint && <small>{hint}</small>}
+                </span>
               </button>
             </li>
           ))}

@@ -14,6 +14,7 @@ body:has(.workspace) .site-head > .wrap {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   width: 100%;
   height: calc(100dvh - 60px);
   min-height: 600px;
@@ -82,7 +83,7 @@ body:has(.workspace) .site-head > .wrap {
 }
 .panel-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(min-content, 1fr));
   border-bottom: 1px solid var(--line);
 }
 .panel-tabs button {
@@ -92,7 +93,6 @@ body:has(.workspace) .site-head > .wrap {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 0;
   min-height: 58px;
   padding: 6px 4px;
   border: 0;
@@ -102,9 +102,8 @@ body:has(.workspace) .site-head > .wrap {
   line-height: 1.15;
 }
 .panel-tabs button span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: normal;
+  hyphens: manual;
 }
 .panel-tabs button:hover {
   color: var(--ink);
@@ -284,6 +283,7 @@ body:has(.workspace) .site-head > .wrap {
   min-height: 0;
 }
 .canvas {
+  container: canvas / inline-size;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-width: 0;
@@ -297,11 +297,44 @@ body:has(.workspace) .site-head > .wrap {
   gap: 8px 20px;
   padding: 14px 22px 10px;
 }
-.canvas-bar .segments > div {
-  flex-wrap: nowrap;
-}
 .canvas-bar .segments span {
   white-space: nowrap;
+}
+/* Where the letter has less room, the words are enough, and then the drawings. */
+@container canvas (max-width: 860px) {
+  .canvas-bar .segments svg {
+    display: none;
+  }
+}
+@container canvas (max-width: 680px) {
+  .canvas-bar {
+    gap: 8px;
+    padding-inline: 16px;
+  }
+  .canvas-bar .segments label > span {
+    padding-inline: 8px;
+  }
+  .canvas-zoom > span {
+    display: none;
+  }
+}
+@container canvas (max-width: 580px) {
+  .canvas-zoom > span {
+    display: block;
+  }
+  .canvas-bar .segments svg {
+    display: block;
+  }
+  .canvas-bar .segments label > span > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .canvas-bar .segments label > span {
+    min-width: 44px;
+  }
 }
 .canvas-zoom {
   display: flex;
@@ -540,9 +573,17 @@ body:has(.workspace) .site-head > .wrap {
   line-height: 1.25;
   text-align: start;
 }
-.out-ways button:hover span {
+.out-ways button:hover span > span {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+.out-ways button svg {
+  flex: none;
+}
+.out-ways small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
 }
 
 /* Checks */
@@ -852,6 +893,32 @@ img.crop-rounded {
   max-width: 100%;
 }
 
+/* On a low screen the letter gets what the rest can spare. */
+@media (min-width: 1161px) and (max-height: 860px) {
+  .message dl {
+    display: flex;
+    gap: 34px;
+    border-bottom: 1px solid #d9e2f0;
+  }
+  .message-dark dl {
+    border-color: #46587a;
+  }
+  .message:not(.message-phone) dl > div {
+    border: 0;
+  }
+  .message:not(.message-phone) dt {
+    min-width: 0;
+  }
+  .message:not(.message-phone) .message-body {
+    padding-block: 14px 20px;
+  }
+  .choice {
+    flex-basis: 158px;
+    grid-template-rows: 62px auto;
+    padding-block: 11px 8px;
+  }
+}
+
 /* A smaller desk: the envelope moves below, and copying into the toolbar. */
 @media (max-width: 1160px) {
   .editor {
@@ -998,6 +1065,8 @@ img.crop-rounded {
   }
   .panel-tabs {
     border: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   .panel-tabs button {
     min-height: 64px;
@@ -1046,13 +1115,6 @@ img.crop-rounded {
   }
   .canvas-bar > .segments {
     flex: 1 1 auto;
-  }
-  .canvas-bar .segments label > span > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
   .canvas-zoom {
     display: none;
@@ -1126,6 +1188,30 @@ img.crop-rounded {
   .crop-stage {
     max-width: 300px;
     margin-inline: auto;
+  }
+}
+/* The words of the bar matter more than the drawing on its button. */
+@media (max-width: 400px) {
+  .panel-copy svg {
+    display: none;
+  }
+  .panel-tabs button {
+    padding-inline: 3px;
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 340px) {
+  .panel-bar {
+    gap: 4px;
+    padding-inline: 0 6px;
+  }
+  .panel-tabs button {
+    padding-inline: 2px;
+    font-size: 0.82rem;
+  }
+  .panel-copy {
+    padding-inline: 10px;
+    font-size: 0.98rem;
   }
 }
 @media (pointer: coarse) {

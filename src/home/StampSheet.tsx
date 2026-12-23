@@ -20,7 +20,7 @@ function Stamp({ id, config, options, chosen, name, onChoose }: { id: TemplateId
     <label className="stamp">
       <input type="radio" name={name} checked={chosen} onChange={onChoose} />
       <span className="stamp-picture" ref={fit}>
-        <SignatureView html={html} label="" follows />
+        <SignatureView html={html} follows />
       </span>
       <span className="stamp-name">{layout.name}</span>
       <svg className="stamp-mark" viewBox="0 0 120 120" width="112" height="112" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">

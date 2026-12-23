@@ -5,7 +5,7 @@ import Link from "next/link";
 import { type Ref, useImperativeHandle, useRef } from "react";
 import type { FieldPath, SignatureConfig } from "@/engine/types";
 import { t } from "@/i18n";
-import { stillness } from "@/parts/hooks";
+import { stillness, useShrink } from "@/parts/hooks";
 import { Written } from "@/parts/Written";
 import { Envelope } from "./Envelope";
 
@@ -32,6 +32,7 @@ export function Letter({ ref, config, language, onWrite, onSend }: LetterProps) 
   const letter = useRef<HTMLElement>(null);
   const envelope = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
+  const shrink = useShrink();
 
   useImperativeHandle(ref, () => ({
     send(target, whenDown, whenThere) {
@@ -124,7 +125,9 @@ export function Letter({ ref, config, language, onWrite, onSend }: LetterProps) 
                 </svg>
               </p>
             </div>
-            <Written config={config} options={{ language, keep: LINES }} label={t("Your signature")} follows onWrite={onWrite} />
+            <div ref={shrink}>
+              <Written config={config} options={{ language, keep: LINES }} label={t("Your signature")} follows onWrite={onWrite} />
+            </div>
           </div>
           <div className="letter-foot">
             <button type="button" className="btn btn-main" onClick={onSend}>

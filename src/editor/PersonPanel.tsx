@@ -13,7 +13,7 @@ export function PersonPanel() {
     <>
       <div className="fields">
         <Line path="details.fullName" label="Full name" complete="name" />
-        <div className="fields-two">
+        <div className="fields-two fields-first">
           <Line path="details.jobTitle" label="Job title" complete="organization-title" />
           <Line path="details.pronouns" label="Pronouns" />
         </div>

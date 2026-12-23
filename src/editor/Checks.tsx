@@ -15,7 +15,7 @@ const ABOUT: Record<CheckId, string> = {
   pictures: "Loads every picture from its address and compares its width with the one it is shown in.",
   alt: "Looks for the words that stand in for a picture when a program holds it back.",
   contrast: "Measured on white and on dark paper, and the lowest value counts. The web guidelines ask for 4.5 to 1.",
-  size: "Counts all of the HTML, as Gmail does.",
+  size: "Counts all of the HTML, as Gmail does. More than 10,000 characters do not fit into its settings.",
   length: "Counts the lines without the notice, and measures the width on a narrow phone.",
 };
 

@@ -51,7 +51,7 @@ function Entry({ entry, open, language, onOpen, onRename, onDelete }: { entry: S
   return (
     <li>
       <button type="button" className="shelf-picture" ref={fit} aria-label={t("Open {name}", { name: entry.name })} onClick={onOpen}>
-        <SignatureView html={renderSignature(config, { language, screen: true, picture: pictureFrom(config.local) })} label="" follows />
+        <SignatureView html={renderSignature(config, { language, screen: true, picture: pictureFrom(config.local) })} follows />
       </button>
       <form
         onSubmit={(event) => {

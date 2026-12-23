@@ -235,7 +235,7 @@ function pictures(look: Look, shown: readonly Shown[], all: number, icons: reado
       fix: { label: t("Use words instead"), apply: inWords },
     });
   }
-  return { id: "pictures", name: t("Pictures"), level: worst(findings), value: !all ? t("None") : checked && checked === shown.length && !findings.length ? plural(checked, "{count}, loads and is sharp", "{count}, all load and are sharp") : plural(all, "{count} picture", "{count} pictures"), findings };
+  return { id: "pictures", name: t("Pictures"), level: worst(findings), value: !all ? (findings.some((one) => one.id.endsWith("-example")) ? t("Example") : t("None")) : checked && checked === shown.length && !findings.length ? plural(checked, "{count}, loads and is sharp", "{count}, all load and are sharp") : plural(all, "{count} picture", "{count} pictures"), findings };
 }
 
 const resized = (config: SignatureConfig, kind: PictureKind, width: number): SignatureConfig =>
@@ -326,7 +326,7 @@ function sizeCheck({ config, language, today }: Look, html: string): Check {
       fix: fix && { label: t(fix.label), apply: fix.apply },
     });
   }
-  return { id: "size", name: t("Size"), level: worst(findings), value: t("{size} of {limit} characters", { size: number(length), limit: number(GMAIL_LIMIT) }), findings };
+  return { id: "size", name: t("Size"), level: worst(findings), value: plural(length, "{count} character", "{count} characters"), findings };
 }
 
 function lengthCheck({ config, tooWide = 0 }: Look, plain: string): Check {

@@ -3,6 +3,7 @@
 import type { Program } from "@/engine/programs";
 import { t } from "@/i18n";
 import { useLocale } from "@/use-locale";
+import "./parts.css";
 
 /** A sentence with the names of buttons in it. It is translated as a whole, so that they can move within it. */
 export function StepLine({ text, labels = {} }: { text: string; labels?: Readonly<Record<string, string>> }) {

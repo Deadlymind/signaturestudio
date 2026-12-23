@@ -55,6 +55,10 @@
   font-size: 1.2rem;
   line-height: 1.45;
 }
+/* On a small phone a wide signature gets smaller, as in most mail programs. */
+.letter-body > div > .sig {
+  zoom: var(--fit, 1);
+}
 .closing {
   margin-top: 18px;
 }
@@ -142,6 +146,9 @@
   font-style: italic;
   font-size: 1.1rem;
   line-height: 1.15;
+}
+.dark .by-air {
+  background: #2c66c6;
 }
 .by-air span:first-child {
   font-weight: 700;
@@ -687,7 +694,7 @@
   margin-top: clamp(36px, 4.5vw, 60px);
 }
 .anatomy-stage .sig {
-  zoom: 1.42;
+  zoom: calc(var(--fit, 1) * var(--large, 1.42));
 }
 .anatomy-frame {
   position: absolute;
@@ -744,8 +751,8 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 1080px) {
-  .anatomy-stage .sig {
-    zoom: 1.15;
+  .anatomy-stage {
+    --large: 1.15;
   }
 }
 @media (max-width: 860px) {
@@ -753,8 +760,8 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "intro" "stage" "why" "parts";
   }
-  .anatomy-stage .sig {
-    zoom: 1;
+  .anatomy-stage {
+    --large: 1;
   }
   .anatomy-parts {
     margin-top: 24px;

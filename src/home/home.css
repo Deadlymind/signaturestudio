@@ -209,14 +209,14 @@
   position: absolute;
   top: 56%;
   inset-inline-start: 34%;
+  max-width: calc(66% - 16px);
   font-family: var(--serif);
-  font-size: 1.42rem;
+  font-size: clamp(1.1rem, 0.85rem + 1.2vw, 1.42rem);
   line-height: 1.2;
 }
 .address-lines p {
   padding-bottom: 5px;
   border-bottom: 1px solid var(--line);
-  white-space: nowrap;
 }
 .address-lines p + p {
   margin-top: 9px;
@@ -292,6 +292,9 @@
   .by-air span:first-child {
     font-size: 1.12rem;
   }
+  .address-lines {
+    top: 51%;
+  }
   .postage {
     top: 8px;
     inset-inline-end: 16px;
@@ -302,6 +305,10 @@
   }
 }
 @media (max-width: 560px) {
+  .address-lines {
+    inset-inline-start: 30%;
+    max-width: calc(70% - 16px);
+  }
   .cover,
   [dir="rtl"] .cover {
     inset-inline: 6px;

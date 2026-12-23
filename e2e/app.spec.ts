@@ -755,6 +755,13 @@ test.describe("on a phone", () => {
     );
     expect(changes).toBe(0);
     expect(await cut()).toEqual([]);
+    // Nor does the address run over the edge of its envelope.
+    const address = await page.locator(".address-lines").evaluate((lines) => {
+      const paper = lines.closest<HTMLElement>(".envelope-paper");
+      return paper && lines instanceof HTMLElement ? [lines.offsetLeft, paper.clientWidth - lines.offsetLeft - lines.scrollWidth, paper.clientHeight - lines.offsetTop - lines.offsetHeight] : [];
+    });
+    expect(address).toHaveLength(3);
+    expect(Math.min(...address)).toBeGreaterThan(0);
     await page.locator(".inbox-light").scrollIntoViewIfNeeded();
     await shoot(page, "app-smallest");
     // Turned to its side it has room for all of them in their own size.

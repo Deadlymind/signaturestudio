@@ -635,7 +635,8 @@
 }
 .ink-pad {
   align-self: center;
-  padding: 10px 8px 10px 20px;
+  padding-block: 10px;
+  padding-inline: 20px 8px;
 }
 .ink-pad fieldset {
   display: flex;

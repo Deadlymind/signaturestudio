@@ -162,7 +162,7 @@ export function Team() {
   };
   const remove = ({ row, name }: Person) => {
     change((now) => withoutRow(now, row));
-    toast(t("Took {name} out of the list", { name: name || t("somebody without a name") }), { action: undo });
+    toast(name ? t("Took {name} out of the list", { name }) : t("Took a person without a name out of the list"), { action: undo });
   };
   const putAway = () => {
     set((now) => ({ ...now, team: null }));

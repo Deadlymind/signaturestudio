@@ -602,6 +602,9 @@ test("a long list keeps the signature and the ZIP beside it", async ({ page }) =
   await page.getByRole("dialog").getByRole("textbox").fill(["Name\tEmail", ...rows].join("\n"));
   await page.getByRole("button", { name: "Use these rows" }).click();
   await expect(toast(page, "Opened 60 people")).toBeVisible();
+  // The message lies over the end of the list until it is closed.
+  await page.locator(".k-toast button").last().click();
+  await expect(page.locator(".k-toast")).toHaveCount(0);
   // The last person and their signature are seen together, and the button is one turn of the wheel away.
   await page.getByRole("button", { name: "Show 20 more" }).click();
   await page.mouse.move(1000, 400);

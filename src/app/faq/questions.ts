@@ -48,7 +48,7 @@ export const QUESTIONS: readonly { id: string; q: string; a: string }[] = [
   {
     id: "team",
     q: "Can I make signatures for my whole team?",
-    a: "Yes. Paste a list from Excel or open a CSV file on the team page. Everybody gets the same design with their own lines, and you download one ZIP with a page for each person that has a copy button.",
+    a: "Yes. Open an Excel or CSV file on the team page, or paste the rows. Everybody gets the same design with their own lines, and you download one ZIP with a page for each person that has a copy button.",
   },
   {
     id: "fonts",

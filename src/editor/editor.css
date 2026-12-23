@@ -1171,7 +1171,8 @@ img.crop-rounded {
     z-index: 2;
     top: -10px;
     float: inline-end;
-    margin: -10px -8px 0 8px;
+    margin-block: -10px 0;
+    margin-inline: 8px -8px;
     background: var(--paper);
   }
   .canvas-bar {

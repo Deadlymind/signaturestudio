@@ -164,3 +164,17 @@ test("only the button that says so deletes the signatures of the classic design"
   await expect(there(page, "Full name")).toHaveValue("Avery Morgan");
   expect(faults).toEqual([]);
 });
+
+test("phone numbers and addresses of the classic design lead where they should", async ({ page }) => {
+  const faults = listen(page);
+  await open(page, "/editor/", "classic");
+  await there(page, "Phone").fill("+49-(0)30 123456");
+  await there(page, "Mobile").fill("0800 FLOWERS");
+  await there(page, "Website").fill("tidewater.example/our harbour");
+  await there(page, "Email address").fill("mara?press@tidewater.example");
+  const frame = page.locator('iframe[title="Your email signature"]').first();
+  const links = () => frame.evaluate((one) => [...((one as HTMLIFrameElement).contentDocument?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href") ?? ""));
+  // The 0 in brackets is not dialled from abroad, letters stand for the keys they are printed on, and nothing is cut off.
+  for (const link of ["tel:+4930123456", "tel:08003569377", "https://tidewater.example/our%20harbour", "mailto:mara%3Fpress@tidewater.example"]) await expect.poll(links).toContain(link);
+  expect(faults).toEqual([]);
+});

@@ -117,8 +117,8 @@ function nameLine(x: Ctx, size = x.s.nameSize, color = x.text): Line | false {
   const { d } = x;
   const small = Math.max(10, x.fs - 1);
   const who = has(x, "details.fullName") && said(x, "details.fullName", d.fullName.trim());
-  const pronouns = d.pronouns.trim() !== "" && `(${said(x, "details.pronouns", d.pronouns.trim())})`;
-  if (!who) return pronouns && { words: pronouns, style: textStyle(x, { size: small, color: x.muted }) };
+  const pronouns = d.pronouns.trim() ? `(${said(x, "details.pronouns", d.pronouns.trim())})` : "";
+  if (!who) return pronouns !== "" && { words: pronouns, style: textStyle(x, { size: small, color: x.muted }) };
   return { words: who + (pronouns ? `<span style="font-size:${small}px;color:${x.muted};font-weight:normal;">&nbsp;${pronouns}</span>` : ""), style: textStyle(x, { size, color, bold: true }) };
 }
 

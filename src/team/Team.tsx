@@ -9,7 +9,7 @@ import { renderSignature } from "@/engine/render";
 import { shownConfig } from "@/engine/sample";
 import { readTable } from "@/engine/sheet";
 import { commaOf, csvFile, parseTable } from "@/engine/table";
-import { emptyTeam, fileStems, MOST_PEOPLE, normalizeTeam, type Person, peopleOf, signatureFor, TEAM_FIELDS, type TeamField, teamOf, troubles, withCell, withNewColumn, withoutRow, withPerson } from "@/engine/team";
+import { emptyTeam, fileStems, MOST_PEOPLE, normalizeTeam, type Person, peopleOf, signatureFor, type Team as List, TEAM_FIELDS, type TeamField, teamOf, troubles, withCell, withNewColumn, withoutRow, withPerson } from "@/engine/team";
 import { makeZip, type ZipFile } from "@/engine/zip";
 import { staffRows } from "@/home/staff";
 import { locale, plural, t } from "@/i18n";
@@ -137,7 +137,7 @@ export function Team() {
     return () => window.removeEventListener("paste", paste, true);
   }, []);
 
-  const change = (next: Team | ((now: Team) => Team), label?: string) => set((now) => (now.team ? { ...now, team: typeof next === "function" ? next(now.team) : next } : now), label);
+  const change = (next: List | ((now: List) => List), label?: string) => set((now) => (now.team ? { ...now, team: typeof next === "function" ? next(now.team) : next } : now), label);
   const add = () => {
     const [name] = columnsNamed(["details.fullName"]);
     set((now) => {

@@ -731,4 +731,34 @@ test.describe("on a phone", () => {
     expect([...unzip(zip.bytes).keys()]).toHaveLength(5);
     expect(await overflow(page)).toEqual([]);
   });
+
+  test("the smallest one shows every signature whole and at rest", async ({ page }) => {
+    // With animations switched off two of them changed their size without end, and the page moved sideways in Arabic.
+    await page.addInitScript(() => localStorage.setItem("loadout.language", "ar"));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await open(page, "/");
+    const signatures = page.locator(":is(.letter, .inbox-light, .inbox-dark, .anatomy-stage, .staff-card) .sig");
+    await expect(signatures).toHaveCount(5);
+    const cut = () => signatures.evaluateAll((all) => all.map((one) => [one.clientWidth, one.scrollWidth]).filter(([room, needed]) => needed > room + 1));
+    await expect.poll(cut).toEqual([]);
+    const changes = await page.evaluate(
+      () =>
+        new Promise<number>((done) => {
+          let count = 0;
+          const eye = new MutationObserver((list) => {
+            count += list.length;
+          });
+          for (const one of document.querySelectorAll("[style*='--fit']")) eye.observe(one, { attributes: true, attributeFilter: ["style"] });
+          setTimeout(() => done(count), 1000);
+        }),
+    );
+    expect(changes).toBe(0);
+    expect(await cut()).toEqual([]);
+    await page.locator(".inbox-light").scrollIntoViewIfNeeded();
+    await shoot(page, "app-smallest");
+    // Turned to its side it has room for all of them in their own size.
+    await page.setViewportSize({ width: 640, height: 320 });
+    await expect.poll(() => signatures.evaluateAll((all) => all.map((one) => one.parentElement?.style.getPropertyValue("--fit")))).toEqual(["1", "1", "1", "1", "1"]);
+  });
 });

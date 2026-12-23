@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { ReactNode, Ref } from "react";
 import { contrastOn, darken, darkPaper, pairsOf, type Stage } from "@/engine/dark";
 import { locale, t } from "@/i18n";
-import { useFit } from "@/parts/hooks";
+import { useFit, useShrink } from "@/parts/hooks";
 import { PHONE, useOverflow } from "@/parts/measure";
 import { SignatureView } from "@/parts/SignatureView";
 
@@ -59,6 +59,7 @@ export function Inboxes({ heading, html, name, sent, onCopy }: InboxesProps) {
   const [measure, over] = useOverflow();
   // The drawn phone and its frame.
   const fit = useFit(PHONE + 2 * 8);
+  const shrink = useShrink();
   const time = sent ? t("just now") : t("9:41");
   const view = (drawn: string) => <SignatureView html={drawn} label={t("The signature of {name}", { name })} />;
   return (
@@ -89,7 +90,7 @@ export function Inboxes({ heading, html, name, sent, onCopy }: InboxesProps) {
               </ol>
               <div className="mail-page">
                 <Message from={name} time={time}>
-                  {view(html)}
+                  <div ref={shrink}>{view(html)}</div>
                 </Message>
               </div>
             </div>
@@ -102,7 +103,7 @@ export function Inboxes({ heading, html, name, sent, onCopy }: InboxesProps) {
             <div className="mail" style={{ background: darkPaper }}>
               <div className="mail-page">
                 <Message from={name} time={time}>
-                  {view(darken(html, "partial"))}
+                  <div ref={shrink}>{view(darken(html, "partial"))}</div>
                 </Message>
               </div>
             </div>

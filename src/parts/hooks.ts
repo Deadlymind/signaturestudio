@@ -36,16 +36,25 @@ export const stillness = (): boolean => window.matchMedia("(prefers-reduced-moti
 export function useShrink(): RefCallback<HTMLElement> {
   return useCallback((element: HTMLElement | null) => {
     if (!element) return;
+    const page = document.documentElement;
+    const room = () => `${page.clientWidth} ${element.clientWidth}`;
+    let measured = "";
     const fit = () => {
       const inner = element.querySelector<HTMLElement>(".sig");
       if (!inner) return;
       element.style.setProperty("--fit", "1");
       const share = inner.clientWidth / inner.scrollWidth;
       if (share < 1) element.style.setProperty("--fit", `${Math.floor(share * 1000) / 1000}`);
+      measured = room();
     };
-    const sizes = new ResizeObserver(fit);
+    // Only another width is a reason to measure again: the height changes with the size that is set here.
+    const sizes = new ResizeObserver(() => {
+      if (room() !== measured) fit();
+    });
     const words = new MutationObserver(fit);
     sizes.observe(element);
+    // An element that is as wide as its signature does not grow by itself when there is more room.
+    sizes.observe(page);
     words.observe(element, { childList: true, characterData: true, subtree: true });
     return () => {
       sizes.disconnect();

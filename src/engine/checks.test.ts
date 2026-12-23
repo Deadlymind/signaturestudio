@@ -225,6 +225,21 @@ describe("size and length", () => {
     expect(renderSignature(next).length).toBeLessThan(GMAIL_LIMIT);
     expect(next.disclaimer.enabled).toBe(true);
   });
+  it("writes a number in one way, that of the language", () => {
+    const { length } = renderSignature(heavy());
+    const [thousands, rest] = [Math.floor(length / 1000), String(length).slice(-3)];
+    const said = () => {
+      const { value, findings } = check(heavy(), "size");
+      return [value, findings[0].text];
+    };
+    for (const one of said()) expect(one).toContain(`${thousands},${rest}`);
+    setDictionary("de", {});
+    try {
+      for (const one of said()) expect(one).toContain(`${thousands}.${rest}`);
+    } finally {
+      setDictionary("en", {});
+    }
+  });
   it("counts the lines one sees, without the notice", () => {
     const config = wren();
     const lines = (more: Partial<SignatureConfig>) => check({ ...config, ...more }, "length").value;

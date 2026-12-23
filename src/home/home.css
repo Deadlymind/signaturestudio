@@ -56,7 +56,7 @@
   line-height: 1.45;
 }
 /* On a small phone a wide signature gets smaller, as in most mail programs. */
-.letter-body > div > .sig {
+:is(.letter-body, .mail-page) > div > .sig {
   zoom: var(--fit, 1);
 }
 .closing {

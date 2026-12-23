@@ -27,6 +27,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // The bar and the form at the bottom of the editor move up with the keyboard of a phone.
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#e9f0fa" },
     { media: "(prefers-color-scheme: dark)", color: "#111c30" },

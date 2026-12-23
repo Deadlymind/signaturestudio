@@ -20,7 +20,7 @@ import { PHONE_ROOM, useNatural, useOverflow } from "@/parts/measure";
 import { Menu, MenuItem } from "@/parts/Menu";
 import { pictureFrom } from "@/parts/pictures";
 import { SignatureView } from "@/parts/SignatureView";
-import { putBack, readSettings, type Saved, settingsFile, written } from "@/store/keep";
+import { isFresh, putBack, readSettings, type Saved, settingsFile, written } from "@/store/keep";
 import { changeSaved, chooseProgram, newId, useProgram, useSaved, useWork } from "@/store/work";
 import { Canvas, type View } from "./Canvas";
 import { Checks } from "./Checks";
@@ -67,6 +67,7 @@ export function Editor() {
   const [goal, setGoal] = useState<{ target: Target } | null>(null);
   const picking = useRef<PictureKind | undefined>(undefined);
   const panel = useRef<HTMLDivElement>(null);
+  const middle = useRef<HTMLDivElement>(null);
 
   // A version that was removed, or is not there any more after undo, gives way to the main one.
   const tongue = variantOf(config, wantedTongue) ? wantedTongue : "";
@@ -271,6 +272,10 @@ export function Editor() {
     toast.success(t("The picture is in your signature"), { description: t("Only you can see it so far. Put it on your website and enter its address."), duration: 9000 });
   };
 
+  // On a phone the signature stays in sight above the form.
+  useEffect(() => {
+    if (sheet && matchMedia("(max-width: 760px)").matches) middle.current?.scrollIntoView({ block: "start" });
+  }, [sheet]);
   const chooseTab = (id: Tab) => {
     // On a phone the same button also puts the sheet away.
     setSheet(id !== tab || !sheet);
@@ -286,7 +291,7 @@ export function Editor() {
     event.currentTarget.querySelector<HTMLElement>(`[data-tab="${next.id}"]`)?.focus();
   };
   const { Panel } = TABS.find((one) => one.id === tab) ?? TABS[0];
-  const state = draft.refused ? "This browser keeps nothing" : draft.pending ? "Saving" : draft.savedAt ? "Kept in this browser" : "This is the example";
+  const state = draft.refused ? "This browser keeps nothing" : isFresh(work) ? "This is the example" : draft.pending || !draft.savedAt ? "Saving" : "Kept in this browser";
 
   return (
     <EditingContext value={editing}>
@@ -389,7 +394,7 @@ export function Editor() {
             </div>
           </section>
 
-          <div className="middle">
+          <div className="middle" ref={middle}>
             <Canvas config={shown} language={language} html={html} view={view} onView={setView} onWrite={writeHere} read={read} />
             <Strip config={calm} options={options} onLayout={(templateId) => change((now) => ({ ...now, templateId }))} />
           </div>

@@ -1,6 +1,6 @@
 import { esc, safeLink } from "../links";
 import type { SignatureConfig } from "../types";
-import { alignAttr, banner, contactItems, disclaimer, socialLinks, textStyle } from "./blocks";
+import { above, alignAttr, banner, contactItems, disclaimer, socialLinks, textStyle } from "./blocks";
 import { contextOf, type RenderOptions } from "./context";
 import { LAYOUT } from "./layouts";
 
@@ -14,7 +14,7 @@ export function renderSignature(config: SignatureConfig, options: RenderOptions 
   const says = x.keep.size > 0 || /<img/.test(core) || core.replace(/<[^>]*>|&nbsp;/g, "").trim() !== "";
   const rows = [says && core, banner(x), disclaimer(x)]
     .filter(Boolean)
-    .map((block, i) => `<tr><td${x.rtl ? ` align="${x.align}"` : alignAttr(x.align)} style="padding:${i ? x.gap + 4 : 0}px 0 0 0;">${block}</td></tr>`);
+    .map((block, i) => `<tr><td${x.rtl ? ` align="${x.align}"` : alignAttr(x.align)} style="${above(i && x.gap + 4)}">${block}</td></tr>`);
   if (!rows.length) return "";
   // Only a table as wide as the message can stand in its middle or at its far side.
   const full = x.align !== "left" || x.rtl;

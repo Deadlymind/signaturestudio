@@ -384,6 +384,12 @@
   color: var(--warn);
 }
 
+/* Messages stay beside the button that makes the ZIP. */
+@media (min-width: 1041px) {
+  body:has(.team-bar) {
+    --k-toast-align: start;
+  }
+}
 @media (max-width: 1040px) {
   .team-room {
     grid-template-columns: minmax(0, 1fr);

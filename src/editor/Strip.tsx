@@ -6,7 +6,7 @@ import { renderSignature, type RenderOptions } from "@/engine/render";
 import type { SignatureConfig, TemplateId } from "@/engine/types";
 import { t } from "@/i18n";
 import { Segments } from "@/parts/Fields";
-import { useFit } from "@/parts/hooks";
+import { useFit, useMedia } from "@/parts/hooks";
 import { SignatureView } from "@/parts/SignatureView";
 
 function Choice({ layout, config, options, name, onChoose }: { layout: Layout; config: SignatureConfig; options: RenderOptions; name: string; onChoose: () => void }) {
@@ -26,6 +26,9 @@ function Choice({ layout, config, options, name, onChoose }: { layout: Layout; c
 export function Strip({ config, options, onLayout }: { config: SignatureConfig; options: RenderOptions; onLayout: (id: TemplateId) => void }) {
   const [group, setGroup] = useState<(typeof LAYOUT_GROUPS)[number]["id"]>("all");
   const name = useId();
+  // The choice has no room on a low screen, and what one cannot see must not leave anything out.
+  const low = useMedia("(min-width: 1161px) and (max-height: 770px)");
+  const wanted = low ? "all" : group;
   return (
     <section className="strip" aria-labelledby={`${name}-title`}>
       <div className="strip-head">
@@ -33,7 +36,7 @@ export function Strip({ config, options, onLayout }: { config: SignatureConfig; 
         <Segments quiet label="Show" value={group} options={LAYOUT_GROUPS.map(({ id, label }) => ({ value: id, label }))} onChange={setGroup} />
       </div>
       <div className="strip-row" role="radiogroup" aria-label={t("Layouts")}>
-        {LAYOUTS.filter((layout) => group === "all" || layout.category === group).map((layout) => (
+        {LAYOUTS.filter((layout) => wanted === "all" || layout.category === wanted).map((layout) => (
           <Choice key={layout.id} layout={layout} config={config} options={options} name={name} onChoose={() => onLayout(layout.id)} />
         ))}
       </div>

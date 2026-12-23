@@ -65,8 +65,8 @@ export const PARTS: readonly Part[] = [
     why: "A style sheet gets lost when a signature is pasted, and Outlook hands no typeface down into a table. So size, colour and typeface stand on each line, and only typefaces that nearly every computer has.",
     marks: "[data-field='details.fullName']",
     code: (html) => {
-      const attrs = tag(html, (name, one) => name === "span" && /font-weight:bold/.test(one.style ?? ""));
-      return attrs ? `<span style="${style(attrs, /font-family|font-size|^color/)}">` : "";
+      const attrs = tag(html, (name, one) => name === "td" && /font-weight:bold/.test(one.style ?? ""));
+      return attrs ? `<td style="${style(attrs, /font-family|font-size|line-height|^color/)}">` : "";
     },
   },
   {

@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { readField } from "@/engine/fields";
+import { isOurs } from "@/engine/links";
 import { hasColumn, SHAREABLE, type Team, TEAM_FIELDS, type TeamField, withColumn } from "@/engine/team";
 import type { FieldPath, SignatureConfig } from "@/engine/types";
 import { t } from "@/i18n";
@@ -68,7 +69,7 @@ export function Columns({ team, design, free, onChange, onAdd }: ColumnsProps) {
                 <Switch
                   key={path}
                   label={t(nameOf(path))}
-                  hint={<span data-user-content="">{readField(design, path)}</span>}
+                  hint={isOurs(readField(design, path)) ? t("The picture of the example") : <span data-user-content="">{readField(design, path)}</span>}
                   value={team.shared.includes(path)}
                   onChange={(on) => onChange({ ...team, shared: on ? [...team.shared, path] : team.shared.filter((one) => one !== path) })}
                 />

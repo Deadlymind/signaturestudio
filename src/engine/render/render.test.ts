@@ -55,6 +55,26 @@ describe.each(LAYOUTS.map((layout) => layout.id))("layout %s", (layout) => {
     }
   });
 
+  it("gives every cell with words its whole type, spaces between words included", () => {
+    for (const contactLabelStyle of ["icon", "letter", "word", "none"] as const) {
+      const config = full();
+      const html = renderSignature({ ...config, style: { ...config.style, socialIconStyle: "text", contactLabelStyle } }, { layout });
+      const cells: Record<string, string>[] = [];
+      let words = 0;
+      for (const token of tokens(html)) {
+        if (token.kind === "open" && token.tag === "td") cells.push(stylesOf(token.attrs));
+        if (token.kind === "close" && token.tag === "td") cells.pop();
+        if (token.kind !== "text" || !/[^ \n]/.test(token.text)) continue;
+        const type = cells[cells.length - 1];
+        // A cell that is only a colour holds a space without a size.
+        if (type?.["font-size"] === "0") continue;
+        words += 1;
+        expect(["font-family", "font-size", "line-height", "color"].filter((name) => !type?.[name]), token.text).toEqual([]);
+      }
+      expect(words).toBeGreaterThan(12);
+    }
+  });
+
   it("keeps names, links and pictures harmless", () => {
     const config = full();
     const evil: SignatureConfig = {

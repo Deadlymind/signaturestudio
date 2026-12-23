@@ -302,7 +302,10 @@ export function readSignature(source: string): Reading {
     put("banner.linkUrl", banner.href);
     put("banner.alt", banner.alt);
   }
-  return { pieces: found.map((one, i) => ({ ...one, id: `${i}` })), socials, style: { ...styleOf(lines.flat(), edges, name), ...(photo?.width ? { photoSize: clamp(photo.width, LIMITS.photoSize) } : {}), ...(logo?.width ? { logoWidth: clamp(logo.width, LIMITS.logoWidth) } : {}) }, lost };
+  // In the order of the form, and at the end what nobody could tell.
+  const order = Object.keys(FIELDS);
+  const place = ({ path }: { path: string }) => (path ? order.indexOf(path) : order.length);
+  return { pieces: [...found].sort((a, b) => place(a) - place(b)).map((one, i) => ({ ...one, id: `${i}` })), socials, style: { ...styleOf(lines.flat(), edges, name), ...(photo?.width ? { photoSize: clamp(photo.width, LIMITS.photoSize) } : {}), ...(logo?.width ? { logoWidth: clamp(logo.width, LIMITS.logoWidth) } : {}) }, lost };
 }
 
 function sortPictures(pictures: readonly Picture[], putSocial: (href: string) => boolean) {

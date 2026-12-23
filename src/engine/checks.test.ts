@@ -89,6 +89,11 @@ describe("pictures", () => {
     expect(fixes(mine, "pictures", "photo-example", { sample: SAMPLE_FIELDS }).details.photoUrl).toBe("");
     expect(fixAll(found)).toEqual([]);
   });
+  it("warns from the first line somebody has written, not before", () => {
+    const seen = (config: SignatureConfig) => surprises(findingsOf(examine({ config, natural, sample: SAMPLE_FIELDS, today: "2026-12-22" }))).map((one) => one.text);
+    expect(seen(sampleConfig())).toEqual([]);
+    expect(seen(writeField(sampleConfig(), "details.fullName", "Bo"))[0]).toBe("Still from the example: job title, company, email, phone, website, address.");
+  });
   it.each([
     ["data:image/png;base64,AAAA", "stop"],
     ["C:\\Users\\wren\\me.png", "stop"],
@@ -185,10 +190,17 @@ describe("size and length", () => {
     expect(renderSignature(next).length).toBeLessThan(GMAIL_LIMIT);
     expect(next.disclaimer.enabled).toBe(true);
   });
-  it("counts lines without the notice", () => {
+  it("counts the lines one sees, without the notice", () => {
     const config = wren();
-    expect(check(config, "length").value).toBe("9 lines");
-    expect(check({ ...config, disclaimer: { ...config.disclaimer, enabled: true } }, "length").value).toBe("9 lines");
+    const lines = (more: Partial<SignatureConfig>) => check({ ...config, ...more }, "length").value;
+    // Name, title, company, phone, email, website, address, networks.
+    expect(lines({})).toBe("8 lines");
+    expect(lines({ disclaimer: { enabled: true, text: "Private.\nPlease delete it." } })).toBe("8 lines");
+    // On the right: phone, email, website, address, networks.
+    expect(lines({ templateId: "split" })).toBe("5 lines");
+    expect(lines({ templateId: "compact" })).toBe("3 lines");
+    expect(lines({ style: { ...config.style, socialIconStyle: "badge", contactLabelStyle: "icon" } })).toBe("8 lines");
+    expect(lines({ cta: { ...config.cta, enabled: true } })).toBe("9 lines");
   });
   it("says when a phone is too narrow", () => {
     expect(ids(wren(), "length", { tooWide: 40 })).toEqual(["wide"]);

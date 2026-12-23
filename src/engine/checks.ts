@@ -4,7 +4,7 @@ import { locale, plural, t } from "@/i18n";
 import { nearest } from "./colour";
 import { contrastOn, type Pair, pairsOf, type Stage, STAGES } from "./dark";
 import { inLanguage, readField, writeField } from "./fields";
-import { stylesOf, tokens } from "./html";
+import { linesIn, stylesOf, tokens } from "./html";
 import { displayUrl, isEmail, isOurs, safeImage, safeLink, telHref, whatsappDigits } from "./links";
 import { layoutOf } from "./looks";
 import { fitsNetwork, ICON_HOST, NETWORKS, socialHref } from "./networks";
@@ -74,8 +74,11 @@ const PERSONAL: readonly [FieldPath, string][] = [
   ["details.website", "website"],
   ["details.address", "address"],
 ];
-/** Whose lines these are is still open while most of them belong to the example. */
-const onlyLooking = ({ config, sample = [] }: Look): boolean => PERSONAL.filter(([path]) => stillSample(config, sample).includes(path)).length >= 5;
+/** Nobody has written a line of their own yet. After the first one, a stranger's number must not go out unseen. */
+const onlyLooking = ({ config, sample = [] }: Look): boolean => {
+  const left = stillSample(config, sample);
+  return PERSONAL.every(([path]) => left.includes(path));
+};
 
 function details({ config, sample = [] }: Look, plain: string): Check {
   const findings: Finding[] = [];
@@ -329,10 +332,10 @@ function sizeCheck({ config, language, today }: Look, html: string): Check {
   return { id: "size", name: t("Size"), level: worst(findings), value: plural(length, "{count} character", "{count} characters"), findings };
 }
 
-function lengthCheck({ config, tooWide = 0 }: Look, plain: string): Check {
+function lengthCheck({ config, tooWide = 0 }: Look, html: string): Check {
   const findings: Finding[] = [];
   const notice = config.disclaimer.enabled ? config.disclaimer.text.trim() : "";
-  const lines = plain.split("\n").filter((line) => line.trim()).length - notice.split(/\r?\n/).filter((line) => line.trim()).length;
+  const lines = linesIn(html) - (notice ? notice.split("\n").length : 0);
   if (lines > 10) findings.push({ id: "long", level: "note", text: t("{count} lines are more than many letters have. Leave out what nobody uses.", { count: number(lines) }) });
   if (notice.length > 600) findings.push({ id: "notice", level: "note", text: t("The notice has {count} letters and is added to every reply.", { count: number(notice.length) }), target: "disclaimer.text" });
   if (tooWide > 1) {
@@ -371,7 +374,7 @@ export function examine(look: Look): Check[] {
     altTexts(seen, images.map((attrs) => attrs.alt ?? "")),
     contrastCheck(seen, pairsOf(html)),
     sizeCheck(seen, html),
-    lengthCheck(seen, plain),
+    lengthCheck(seen, html),
   ];
 }
 

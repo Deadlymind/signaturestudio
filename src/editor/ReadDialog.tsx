@@ -130,7 +130,7 @@ export function ReadDialog({ first, config, language, onTake, onPick, onClose }:
       ) : (
         <div className="reading">
           <div>
-            <p translate="no">{plural(reading.pieces.length, "{count} piece was found. Look where it goes.", "{count} pieces were found. Look where they go.")}</p>
+            <p translate="no">{plural(reading.pieces.length + reading.socials.length, "{count} piece was found. Look where it goes.", "{count} pieces were found. Look where they go.")}</p>
             <ul className="pieces">
               {reading.pieces.map((piece) => (
                 <li key={piece.id} className={piece.path ? undefined : "pieces-out"}>

@@ -144,7 +144,7 @@ test("a letter to oneself, a web page and the folder of Outlook hold the same si
   // A picture that is only on this device cannot be copied, but it can travel inside a file.
   await pick(page, page.getByRole("button", { name: "Choose a photo" }), png(600, 800, (x, y) => (y < 400 ? [30, 90, 200, 255] : [240, 200 - x / 10, 60, 255]), "me.png"));
   const dialog = page.getByRole("dialog", { name: "Prepare a picture" });
-  await expect(dialog.getByRole("status")).toContainText("192 by 192 px");
+  await expect(dialog.getByRole("status")).toContainText("320 by 320 px");
   await shoot(page, "app-picture");
   await dialog.getByRole("button", { name: "Use it in the signature" }).click();
   await expect(page.locator(".canvas img[src^='data:']")).toHaveCount(1);
@@ -460,9 +460,12 @@ test("a list of people becomes a ZIP with a page for everybody", async ({ page, 
   await expect(card.locator(".sig").first()).toContainText("Tidewater Ferries");
   await shoot(page, "app-team");
   await card.getByRole("radio", { name: "In the dark" }).click();
+  await expect(card.locator(".card-paper")).toHaveCSS("background-color", "rgb(31, 31, 31)");
   await page.locator(".people-line").filter({ hasText: "Zoë" }).click();
   await page.locator(".people-fields").getByLabel("Email", { exact: true }).fill("zoe@tidewater.example");
   await expect(page.locator(".people-wrong")).toHaveCount(0);
+  // The next person lies on the same paper.
+  await expect(card.locator(".card-paper")).toHaveCSS("background-color", "rgb(31, 31, 31)");
   await page.getByRole("switch", { name: "Files for classic Outlook, too" }).click();
   await page.getByRole("switch", { name: "Plain text, too" }).click();
   await shoot(page, "app-team-dark-paper", true);

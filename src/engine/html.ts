@@ -79,3 +79,24 @@ export function colourOf(text: string | undefined): string {
   if (rgb) return rgb[4] === "0" ? "" : `#${rgb.slice(1, 4).map((one) => Math.min(255, Number(one)).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
   return value.split(/\s+/).map((word) => NAMES[word]).find(Boolean) ?? "";
 }
+
+/** How many lines of words stand below each other. Columns count once, by the longest of them. */
+export function linesIn(html: string): number {
+  const open = [{ tag: "", lines: 0, words: false, breaks: 0 }];
+  for (const token of tokens(html)) {
+    const now = open[open.length - 1];
+    if (token.kind === "text") now.words ||= /[\p{L}\p{N}]/u.test(token.text);
+    else if (token.kind === "open") {
+      if (/^(table|tr|td)$/.test(token.tag)) open.push({ tag: token.tag, lines: 0, words: false, breaks: 0 });
+      if (token.tag === "br") now.breaks += 1;
+      // A row of small signs is a line as well.
+      if (token.tag === "img") now.words ||= Number(token.attrs.height) < 40;
+    } else if (token.tag === now.tag) {
+      open.pop();
+      const around = open[open.length - 1];
+      const lines = now.lines + (now.words ? 1 + now.breaks : 0);
+      around.lines = now.tag === "td" ? Math.max(around.lines, lines) : around.lines + lines;
+    }
+  }
+  return open[0].lines;
+}

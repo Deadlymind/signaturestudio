@@ -1,7 +1,7 @@
 "use client";
 
 import { ClipboardCopy, FileDown, Moon, Sun } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { examine, findingsOf, iconsIn } from "@/engine/checks";
 import { darkPaper } from "@/engine/dark";
 import { filesFor } from "@/engine/parcel";
@@ -18,6 +18,7 @@ import { pictureFrom } from "@/parts/pictures";
 import { SignatureView } from "@/parts/SignatureView";
 import { useProgram } from "@/store/work";
 
+export type Paper = "light" | "dark";
 const PAPERS = [
   { value: "light", label: "On white", icon: Sun },
   { value: "dark", label: "In the dark", icon: Moon },
@@ -30,11 +31,12 @@ interface CardProps {
   team: Team;
   person: Person;
   language: string;
+  paper: Paper;
+  onPaper: (paper: Paper) => void;
 }
 
 /** The signature of one person, on white and on dark paper, and what somebody should know about it. */
-export function Card({ design, sample, team, person, language }: CardProps) {
-  const [paper, setPaper] = useState<"light" | "dark">("light");
+export function Card({ design, sample, team, person, language, paper, onPaper }: CardProps) {
   const programId = useProgram();
   const own = useMemo(() => signatureFor(design, team, person), [design, team, person]);
   const html = useMemo(() => renderSignature(own, { language, screen: true, picture: pictureFrom(own.local) }), [own, language]);
@@ -51,7 +53,7 @@ export function Card({ design, sample, team, person, language }: CardProps) {
         <h3 dir="auto" translate="no" data-user-content="">
           {name}
         </h3>
-        <Segments quiet icons label="Paper" value={paper} options={PAPERS} onChange={setPaper} />
+        <Segments quiet icons label="Paper" value={paper} options={PAPERS} onChange={onPaper} />
       </div>
       <div className="card-paper" style={paper === "dark" ? { colorScheme: "dark", background: darkPaper } : { colorScheme: "light", background: "#fff" }}>
         <SignatureView html={html} label={t("The signature of {name}", { name })} follows />

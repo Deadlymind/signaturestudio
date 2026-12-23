@@ -19,7 +19,7 @@ import { useMedia } from "@/parts/hooks";
 import { Menu, MenuItem } from "@/parts/Menu";
 import { type KeptTeam, noExtras, normalizeKeptTeam, noTeam, type TeamWork } from "@/store/team";
 import { DRAFTS, useSaved, useWork } from "@/store/work";
-import { Card } from "./Card";
+import { Card, type Paper } from "./Card";
 import { Columns } from "./Columns";
 import { PasteDialog } from "./PasteDialog";
 import { People } from "./People";
@@ -65,6 +65,7 @@ export function Team() {
   /** Counts the people added by hand, so that the list knows when to offer the name for writing. */
   const [fresh, setFresh] = useState(0);
   const [pasting, setPasting] = useState(false);
+  const [paper, setPaper] = useState<Paper>("light");
   /** How many signatures are finished while the ZIP is being made. */
   const [made, setMade] = useState<number | null>(null);
   const here = useRef(true);
@@ -267,7 +268,7 @@ export function Team() {
   }
 
   const title = team.title || t("Your list");
-  const card = person && <Card design={design} sample={entry ? entry.sample : work.sample} team={team} person={person} language={language} />;
+  const card = person && <Card design={design} sample={entry ? entry.sample : work.sample} team={team} person={person} language={language} paper={paper} onPaper={setPaper} />;
   const openName = config.details.fullName.trim() || config.details.company.trim() || t("Untitled signature");
   const free = TEAM_FIELDS.filter((one) => !team.columns.includes(one.field));
 

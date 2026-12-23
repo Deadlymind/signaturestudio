@@ -1,5 +1,9 @@
 /* The workspace: the form on the left, the letter in the middle, its envelope on the right, checks below. */
 
+body:has(.workspace) {
+  /* Above the checks. */
+  --k-toast-bottom: 76px;
+}
 body:has(.workspace) .site-head > .wrap {
   max-width: none;
   min-height: 60px;
@@ -919,6 +923,31 @@ img.crop-rounded {
   }
 }
 
+/* On a low laptop the signature comes first: the letter gets shorter, and the layouts do without their heading. */
+@media (min-width: 1161px) and (max-height: 770px) {
+  .editor {
+    min-height: 520px;
+  }
+  .message dl,
+  .strip-head {
+    display: none;
+  }
+  .canvas-bar {
+    padding-block: 10px 6px;
+  }
+  .canvas-room {
+    padding-block: 4px 12px;
+  }
+  .strip {
+    padding-block: 0 8px;
+  }
+}
+@media (min-width: 1161px) and (max-height: 690px) {
+  .message-body > p:not(:last-of-type) {
+    display: none;
+  }
+}
+
 /* A smaller desk: the envelope moves below, and copying into the toolbar. */
 @media (max-width: 1160px) {
   .editor {
@@ -1092,7 +1121,7 @@ img.crop-rounded {
     position: fixed;
     z-index: 29;
     inset: auto 0 calc(65px + env(safe-area-inset-bottom));
-    max-height: min(58dvh, 520px);
+    max-height: min(50dvh, 520px);
     padding: 18px 16px 30px;
     border-top: 1px solid var(--field);
     background: var(--paper);
@@ -1100,6 +1129,16 @@ img.crop-rounded {
   }
   .editor[data-sheet] .panel-body {
     display: block;
+  }
+  /* While somebody writes in the form, the signature is what they want to see of the letter. */
+  .middle {
+    scroll-margin-top: 54px;
+  }
+  .editor:has(.toolbar-tongues) .middle {
+    scroll-margin-top: 94px;
+  }
+  .editor[data-sheet] :is(.message dl, .message-body > p) {
+    display: none;
   }
   .panel-close {
     display: grid;

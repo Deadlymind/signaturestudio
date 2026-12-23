@@ -56,9 +56,9 @@ export const LAYOUT: Record<TemplateId, (x: Ctx) => string> = {
     const column = b.stack(
       [
         b.logo(x, Math.min(x.s.logoWidth, 110)) || b.photo(x, Math.min(x.s.photoSize, 80)),
-        has(x, "details.company") && b.said(x, "details.company", x.d.company.trim(), b.textStyle(x, { color: x.onAccent, bold: true })),
+        has(x, "details.company") && { words: b.said(x, "details.company", x.d.company.trim()), style: b.textStyle(x, { color: x.onAccent, bold: true }) },
         // An address that leads nowhere is left out here as it is in the list.
-        web !== "" && b.link(x, web, esc(displayUrl(x.d.website)), b.textStyle(x, { size: Math.max(10, x.fs - 1), color: x.onAccent })),
+        web !== "" && { words: b.link(x, web, esc(displayUrl(x.d.website)), x.onAccent), style: b.textStyle(x, { size: Math.max(10, x.fs - 1), color: x.onAccent }) },
       ],
       x.lineGap + 4,
       "center",
@@ -79,9 +79,9 @@ export const LAYOUT: Record<TemplateId, (x: Ctx) => string> = {
     return b.table(
       `<tr><td colspan="2"${part(x, "rule")} height="5" bgcolor="${x.accent}" style="background-color:${x.accent};height:5px;${b.nothing}">&nbsp;</td></tr>` +
         (mark
-          ? `<tr><td valign="middle" style="padding:${x.gap + 4}px ${x.rtl ? 0 : x.colGap}px 0 ${x.rtl ? x.colGap : 0}px;">${head}</td><td valign="middle" align="${x.rtl ? "left" : "right"}" style="padding:${x.gap + 4}px 0 0 0;">${mark}</td></tr>`
-          : `<tr><td colspan="2" style="padding:${x.gap + 4}px 0 0 0;">${head}</td></tr>`) +
-        (below ? `<tr><td colspan="2" style="padding:${x.gap + 2}px 0 0 0;">${below}</td></tr>` : ""),
+          ? `<tr><td valign="middle" style="padding:${x.gap + 4}px ${x.rtl ? 0 : x.colGap}px 0 ${x.rtl ? x.colGap : 0}px;">${head}</td><td valign="middle" align="${x.rtl ? "left" : "right"}" style="${b.above(x.gap + 4)}">${mark}</td></tr>`
+          : `<tr><td colspan="2" style="${b.above(x.gap + 4)}">${head}</td></tr>`) +
+        (below ? `<tr><td colspan="2" style="${b.above(x.gap + 2)}">${below}</td></tr>` : ""),
     );
   },
 
@@ -102,14 +102,5 @@ export const LAYOUT: Record<TemplateId, (x: Ctx) => string> = {
     );
   },
 
-  compact: (x) => {
-    const rule = `<span style="${b.textStyle(x, { color: x.accent })}">&nbsp;&nbsp;|&nbsp; </span>`;
-    const line = [
-      has(x, "details.fullName") && b.said(x, "details.fullName", x.d.fullName.trim(), b.textStyle(x, { bold: true, size: x.fs + 1 })),
-      has(x, "details.jobTitle") && b.said(x, "details.jobTitle", x.d.jobTitle.trim(), b.textStyle(x, { color: x.muted })),
-      has(x, "details.company") && b.said(x, "details.company", x.d.company.trim(), b.textStyle(x, { color: x.accent, bold: true })),
-    ].filter(Boolean);
-    const small = { ...x, fs: Math.max(10, x.fs - 1) };
-    return b.stack([line.join(rule), b.contactsRow(small), b.socials(x, x.align, 18), b.buttons(x, x.align)], x.lineGap + 3, x.align);
-  },
+  compact: (x) => b.stack([b.identityRow(x), b.contactsRow({ ...x, fs: Math.max(10, x.fs - 1) }), b.socials(x, x.align, 18), b.buttons(x, x.align)], x.lineGap + 3, x.align),
 };

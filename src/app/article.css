@@ -161,8 +161,9 @@
     position: static;
     margin-bottom: 40px;
   }
+  /* Two columns where the longest names have room in both of them. */
   .guide-list ul {
-    columns: 2;
+    columns: 160px 2;
     column-gap: 24px;
   }
   .guide-list li {

@@ -58,6 +58,8 @@ export const GMAIL_LIMIT = 10_000;
 const LEAST = 4.5;
 
 const number = (n: number, digits = 0): string => n.toLocaleString(locale(), { maximumFractionDigits: digits });
+/** Rounded down, so that 4.49 is never called 4.5. */
+const contrast = (ratio: number): string => number(Math.floor(ratio * 10) / 10, 1);
 const worst = (findings: readonly Finding[]): Level => (["stop", "warn", "note"] as const).find((level) => findings.some((one) => one.level === level)) ?? "good";
 
 const switchOff = (group: "cta" | "meeting" | "whatsapp" | "banner"): Fix => ({ label: t("Switch it off"), apply: (config) => ({ ...config, [group]: { ...config[group], enabled: false } }) });
@@ -238,7 +240,15 @@ function pictures(look: Look, shown: readonly Shown[], all: number, icons: reado
       fix: { label: t("Use words instead"), apply: inWords },
     });
   }
-  return { id: "pictures", name: t("Pictures"), level: worst(findings), value: !all ? (findings.some((one) => one.id.endsWith("-example")) ? t("Example") : t("None")) : checked && checked === shown.length && !findings.length ? plural(checked, "{count}, loads and is sharp", "{count}, all load and are sharp") : plural(all, "{count} picture", "{count} pictures"), findings };
+  const gone = findings.filter((one) => one.level === "stop").length;
+  const value = !all
+    ? t(findings.some((one) => one.id.endsWith("-example")) ? "Example" : "None")
+    : gone
+      ? plural(gone, "{count} will be missing", "{count} will be missing")
+      : checked && checked === shown.length && !findings.length
+        ? plural(checked, "{count}, loads and is sharp", "{count}, all load and are sharp")
+        : plural(all, "{count} picture", "{count} pictures");
+  return { id: "pictures", name: t("Pictures"), level: worst(findings), value, findings };
 }
 
 const resized = (config: SignatureConfig, kind: PictureKind, width: number): SignatureConfig =>
@@ -294,15 +304,13 @@ function contrastCheck({ config, ...rest }: Look, pairs: readonly Pair[]): Check
       level: light < LEAST ? "warn" : "note",
       text:
         light < LEAST
-          ? t("{what} is hard to read on white: {ratio} to 1, and 4.5 is the least.", { what: t(name), ratio: number(light, 1) })
-          : t("{what} is hard to read once a program turns the page dark: {ratio} to 1, and 4.5 is the least.", { what: t(name), ratio: number(dark, 1) }),
+          ? t("{what} is hard to read on white: {ratio} to 1, and 4.5 is the least.", { what: t(name), ratio: contrast(light) })
+          : t("{what} is hard to read once a program turns the page dark: {ratio} to 1, and 4.5 is the least.", { what: t(name), ratio: contrast(dark) }),
       target: `style.${key}`,
       fix: better && better !== colour ? { label: t("Use {colour}", { colour: better }), apply: (now) => ({ ...now, style: { ...now.style, [key]: better } }) } : undefined,
     });
   }
-  // Rounded down, so that 4.49 is never called 4.5.
-  const ratio = Math.floor(least(pairs, STAGES) * 10) / 10;
-  return { id: "contrast", name: t("Contrast"), level: worst(findings), value: pairs.length ? t("At least {ratio} to 1", { ratio: number(ratio, 1) }) : t("No text"), findings };
+  return { id: "contrast", name: t("Contrast"), level: worst(findings), value: pairs.length ? t("At least {ratio} to 1", { ratio: contrast(least(pairs, STAGES)) }) : t("No text"), findings };
 }
 
 /* ------------------------------------------------------- size and length */
@@ -351,7 +359,7 @@ function lengthCheck({ config, tooWide = 0 }: Look, html: string): Check {
       fix: helps ? { label: t("Make the pictures smaller"), apply: (now) => ({ ...now, style: { ...now.style, ...smaller } }) } : { label: t("Use the layout {name}", { name: t("Modern") }), apply: (now) => ({ ...now, templateId: "modern" }) },
     });
   }
-  return { id: "length", name: t("Length"), level: worst(findings), value: plural(lines, "{count} line", "{count} lines"), findings };
+  return { id: "length", name: t("Length"), level: worst(findings), value: tooWide > 1 ? t("Too wide for phones") : plural(lines, "{count} line", "{count} lines"), findings };
 }
 
 /* -------------------------------------------------------------- together */

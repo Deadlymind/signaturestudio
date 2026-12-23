@@ -363,7 +363,7 @@ test("a signature from an old letter is copied, read and taken over", async ({ p
   await letter.keyboard.press("ControlOrMeta+c");
   await open(page);
   // It can be pasted anywhere on the page, without opening anything first.
-  await page.locator(".strip-head h2").click();
+  await page.locator(".toolbar-state").click();
   await page.keyboard.press("ControlOrMeta+v");
   const dialog = page.getByRole("dialog", { name: "Read a signature you already have" });
   await expect(dialog.locator(".pieces")).toContainText("Mara O’Brien");
@@ -560,6 +560,37 @@ test("the front page writes the signature that the editor opens", async ({ page,
   await expect(field(page, "Full name")).toHaveValue("Mara O’Brien");
   await expect(page.getByRole("radio", { name: "Executive" })).toBeChecked();
   expect(problems).toEqual([]);
+});
+
+test.describe("on a tablet", () => {
+  test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true });
+
+  test("the form stays beside the letter, and covers nothing", async ({ page, context }) => {
+    await open(page);
+    // The signature, the layouts and the checks are there without scrolling.
+    await expect(page.locator(".canvas .sig")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("radio", { name: "Classic" })).toBeInViewport();
+    await expect(page.locator(".checks-row")).toBeInViewport({ ratio: 1 });
+    await shoot(page, "app-tablet");
+    // The last thing of the envelope, far down: a tap that something else would catch fails here.
+    await page.locator(".out-ways button").last().scrollIntoViewIfNeeded();
+    const cut = await page.locator(".out").evaluate((out) => {
+      const box = out.getBoundingClientRect();
+      const top = document.elementFromPoint(box.left + 30, Math.max(box.top, 200) + 60);
+      return { inside: out.contains(top), beside: document.querySelector(".panel")!.getBoundingClientRect().right <= box.left + 1 };
+    });
+    expect(cut).toEqual({ inside: true, beside: true });
+    await page.locator(".out-copy").tap();
+    await expect(toast(page, "Copied the signature")).toBeVisible();
+    expect((await pasteIntoMail(context)).plain).toContain("Wren Halloway");
+    // The form can still be written in, and a check leads to its field.
+    await field(page, "Full name").fill("Mara O’Brien");
+    await check(page, "Details").tap();
+    await page.getByRole("button", { name: "Show me where" }).first().tap();
+    await expect(page.locator("#panel-body :focus")).toBeVisible();
+    await shoot(page, "app-tablet-checks");
+    expect(await overflow(page)).toEqual([]);
+  });
 });
 
 test.describe("on a phone", () => {

@@ -155,6 +155,12 @@ describe("contrast", () => {
     expect(check(next, "contrast").level).toBe("good");
     expect(next.style.textColor).toBe(pale.style.textColor);
   });
+  it("never calls a value just below the limit the limit", () => {
+    // #777777 on white: a relative luminance of 0.18447, so 1.05 / 0.23447 = 4.478.
+    const found = check(writeField({ ...wren(), style: { ...wren().style, mutedColor: "#777777" } }, "details.department", "Lofts"), "contrast");
+    expect(found.findings[0].text).toBe("The quiet text colour is hard to read on white: 4.4 to 1, and 4.5 is the least.");
+    expect(found.value).toBe("At least 4.4 to 1");
+  });
   it("finds the nearest colour that passes", () => {
     expect(nearest("#1C55B0", () => true)).toBe("#1C55B0");
     expect(nearest("#1C55B0", () => false)).toBeNull();
@@ -201,6 +207,10 @@ describe("size and length", () => {
     expect(lines({ templateId: "compact" })).toBe("3 lines");
     expect(lines({ style: { ...config.style, socialIconStyle: "badge", contactLabelStyle: "icon" } })).toBe("8 lines");
     expect(lines({ cta: { ...config.cta, enabled: true } })).toBe("9 lines");
+  });
+  it("names the trouble and not the lines", () => {
+    expect(check(wren(), "length", { tooWide: 40 }).value).toBe("Too wide for phones");
+    expect(check(writeField(wren(), "details.photoUrl", "me.png"), "pictures").value).toBe("1 will be missing");
   });
   it("says when a phone is too narrow", () => {
     expect(ids(wren(), "length", { tooWide: 40 })).toEqual(["wide"]);

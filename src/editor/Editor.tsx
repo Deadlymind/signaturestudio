@@ -272,9 +272,9 @@ export function Editor() {
     toast.success(t("The picture is in your signature"), { description: t("Only you can see it so far. Put it on your website and enter its address."), duration: 9000 });
   };
 
-  // On a phone the signature stays in sight above the form.
+  // On a phone the form is a sheet, and the signature stays in sight above it.
   useEffect(() => {
-    if (sheet && matchMedia("(max-width: 760px)").matches) middle.current?.scrollIntoView({ block: "start" });
+    if (sheet && panel.current && getComputedStyle(panel.current).position === "fixed") middle.current?.scrollIntoView({ block: "start" });
   }, [sheet]);
   const chooseTab = (id: Tab) => {
     // On a phone the same button also puts the sheet away.

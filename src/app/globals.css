@@ -362,7 +362,8 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-family: var(--serif);
+  /* The name is written the same in every language. */
+  font-family: var(--font-ancizar-serif), var(--serif);
   font-weight: 700;
   font-size: 1.45rem;
   line-height: 1;
@@ -448,6 +449,21 @@ svg {
   .brand img {
     width: 26px;
     height: 26px;
+  }
+}
+/* Four buttons of 44 px and the name: every pixel counts here. */
+@media (max-width: 350px) {
+  .site-head > .wrap {
+    gap: 2px;
+    padding-inline: 10px 2px;
+  }
+  .brand {
+    gap: 5px;
+    font-size: 0.92rem;
+  }
+  .brand img {
+    width: 22px;
+    height: 22px;
   }
 }
 /* The page ends with the back of an envelope: its flap points down into the footer. */

@@ -70,8 +70,11 @@ export function said(x: Ctx, path: FieldPath, text: string, style = ""): string 
 /** A linked text. On the pages of this app it leads nowhere, so a click can mean "write here". */
 export function link(x: Ctx, href: string, text: string, color: string, path?: FieldPath, more = ""): string {
   if (x.screen || !href) return `<span${mark(x, path)} style="${tint(color)}${more}">${text}</span>`;
-  return `<a href="${esc(href)}" target="_blank" style="${tint(color)}text-decoration:none;">${text}</a>`;
+  return `<a href="${esc(href)}" target="_blank" style="${tint(color)}text-decoration:none;${more}">${text}</a>`;
 }
+
+/** For words with a space or a hyphen in them that belong on one line: "E-Mail:", "+44 20 7946 0118". */
+const whole = (text: string): string => (/[\s-]/.test(text) ? "white-space:nowrap;" : "");
 
 const linked = (x: Ctx, href: string, inner: string): string => (href && !x.screen ? `<a href="${esc(href)}" target="_blank" style="text-decoration:none;">${inner}</a>` : inner);
 
@@ -175,15 +178,16 @@ function contactIcon(x: Ctx, item: ContactItem, inline: boolean): string {
 
 function contactLabel(x: Ctx, item: ContactItem): string {
   const mode = x.s.contactLabelStyle;
-  if (mode === "letter") return `<span style="${tint(x.accent, true)}">${esc(item.letter)}</span>&nbsp;`;
-  if (mode === "word") return `<span style="${tint(x.muted)}">${esc(item.word)}${x.colon}</span>&nbsp;`;
+  if (mode === "letter") return `<span style="${tint(x.accent, true)}${whole(item.letter)}">${esc(item.letter)}</span>&nbsp;`;
+  if (mode === "word") return `<span style="${tint(x.muted)}${whole(item.word)}">${esc(item.word)}${x.colon}</span>&nbsp;`;
   return "";
 }
 
 function contactLink(x: Ctx, item: ContactItem): string {
   // Numbers and addresses read from the left, also inside a text that reads from the right.
   const isolate = x.rtl && item.key !== "address" && item.key !== "whatsapp";
-  return link(x, item.href, isolate && !x.screen ? `<span dir="ltr">${esc(item.text)}</span>` : esc(item.text), x.text, item.path, isolate && x.screen ? "direction:ltr;unicode-bidi:isolate;" : "");
+  const number = (item.key === "phone" || item.key === "mobile") && item.text.length <= 24;
+  return link(x, item.href, isolate && !x.screen ? `<span dir="ltr">${esc(item.text)}</span>` : esc(item.text), x.text, item.path, (number ? whole(item.text) : "") + (isolate && x.screen ? "direction:ltr;unicode-bidi:isolate;" : ""));
 }
 
 /** One line for each way to reach the person. */

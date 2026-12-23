@@ -108,6 +108,17 @@ describe.each(LAYOUTS.map((layout) => layout.id))("layout %s", (layout) => {
   });
 });
 
+it("never breaks a label or a phone number in the middle", () => {
+  for (const contactLabelStyle of ["letter", "word"] as const) {
+    const config = full();
+    const html = renderSignature({ ...config, language: "de", style: { ...config.style, contactLabelStyle } });
+    const styles = (words: string) => new RegExp(`<(?:span|a)[^>]*style="([^"]*)">${words}`).exec(html)?.[1];
+    expect(styles("E-Mail")).toContain("white-space:nowrap");
+    expect(styles("\\+44 20 7946 0118")).toContain("white-space:nowrap");
+    // An address may be long, and has to give way on a phone.
+    expect(styles("The Loft")).not.toContain("nowrap");
+  }
+});
 it("prints no address that leads nowhere", () => {
   const config = wren();
   config.details.website = "not an address";

@@ -17,6 +17,9 @@
   color: var(--muted);
   font-size: 1rem;
   line-height: 1.3;
+  /* A label is as wide as its longest word at least. */
+  overflow-wrap: normal;
+  hyphens: manual;
 }
 .field :is(input:not([type="range"], [type="color"]), textarea, select) {
   width: 100%;
@@ -467,12 +470,12 @@ kbd {
 }
 .fields-two {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(min-content, 1fr));
   align-items: end;
   gap: 16px 20px;
 }
 .fields-first {
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  grid-template-columns: minmax(min-content, 7fr) minmax(min-content, 4fr);
 }
 .trouble {
   display: grid;

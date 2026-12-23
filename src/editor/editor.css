@@ -1311,3 +1311,21 @@ img.crop-rounded {
     padding-inline: 10px 2px;
   }
 }
+
+@media (forced-colors: active) {
+  .toolbar-tongues button[aria-pressed="true"],
+  .panel-tabs button[aria-selected="true"]::after {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  /* A colour to choose stays the colour that it is. */
+  .inks label span {
+    forced-color-adjust: none;
+    border-color: Canvas;
+    box-shadow: 0 0 0 1px CanvasText;
+  }
+  .inks :checked + span {
+    box-shadow: 0 0 0 4px Highlight;
+  }
+}

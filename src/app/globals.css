@@ -433,9 +433,10 @@ svg {
   .site-tools {
     gap: 0;
   }
+  /* Whoever reads very large text still gets all four buttons into the window. */
   .brand {
     gap: 8px;
-    font-size: 1.16rem;
+    font-size: min(1.16rem, 5.2vw);
   }
   .brand img {
     width: 30px;
@@ -445,7 +446,7 @@ svg {
 @media (max-width: 370px) {
   .brand {
     gap: 6px;
-    font-size: 1rem;
+    font-size: min(1rem, 4.9vw);
   }
   .brand img {
     width: 26px;
@@ -460,7 +461,7 @@ svg {
   }
   .brand {
     gap: 5px;
-    font-size: 0.92rem;
+    font-size: min(0.92rem, 4.7vw);
   }
   .brand img {
     width: 22px;

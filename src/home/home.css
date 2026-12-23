@@ -116,7 +116,7 @@
   line-height: 1.35;
 }
 
-/* The envelope under it */
+/* The envelope under it. It is a drawing: its letters keep their size beside stamp and edge, however large the text of the page is. */
 .cover {
   position: absolute;
   z-index: 0;
@@ -144,7 +144,7 @@
   color: #fff;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 1.1rem;
+  font-size: 17.6px;
   line-height: 1.15;
 }
 .dark .by-air {
@@ -152,7 +152,7 @@
 }
 .by-air span:first-child {
   font-weight: 700;
-  font-size: 1.45rem;
+  font-size: 23.2px;
 }
 /* Perforated: holes along the edge, through which the paper below shows. */
 .postage {
@@ -180,7 +180,7 @@
   margin-top: 4px;
   font-family: var(--serif);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 16px;
   line-height: 1.2;
   text-align: center;
 }
@@ -211,7 +211,7 @@
   inset-inline-start: 34%;
   max-width: calc(66% - 16px);
   font-family: var(--serif);
-  font-size: clamp(1.1rem, 0.85rem + 1.2vw, 1.42rem);
+  font-size: clamp(17.6px, 13.6px + 1.2vw, 22.7px);
   line-height: 1.2;
 }
 .address-lines p {
@@ -287,10 +287,10 @@
     align-items: baseline;
     gap: 10px;
     padding: 3px 12px 5px;
-    font-size: 1rem;
+    font-size: 16px;
   }
   .by-air span:first-child {
-    font-size: 1.12rem;
+    font-size: 18px;
   }
   .address-lines {
     top: 51%;
@@ -859,7 +859,7 @@
 .staff label {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(8em, 2fr) 3fr;
+  grid-template-columns: minmax(min(8em, 45%), 2fr) minmax(0, 3fr);
   align-items: center;
   gap: 2px 16px;
   min-height: 48px;
@@ -946,5 +946,21 @@
   }
   .onward p {
     grid-column: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .staff label:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .ink-pad label span {
+    forced-color-adjust: none;
+    border-color: Canvas;
+    box-shadow: 0 0 0 1px CanvasText;
+  }
+  .ink-pad :checked + span {
+    box-shadow: 0 0 0 4px Highlight;
   }
 }

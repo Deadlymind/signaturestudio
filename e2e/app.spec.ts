@@ -490,6 +490,17 @@ test("the keyboard is enough", async ({ page, context }) => {
   expect(plain.split("\n").slice(0, 2)).toEqual(["Mara O’Brien", "Harbour pilot, north pier"]);
 });
 
+test("a contrast theme of Windows still shows what is chosen, and every colour", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark", forcedColors: "active" });
+  await open(page);
+  const papers = (parts: Locator) => parts.evaluateAll((all) => all.map((one) => getComputedStyle(one).backgroundColor));
+  const [chosen] = await papers(page.locator(".canvas-bar .segments :checked + span"));
+  expect([chosen]).not.toEqual(await papers(page.locator("body")));
+  await page.getByRole("tab", { name: "Look" }).click();
+  expect(new Set(await papers(page.locator(".inks label span"))).size).toBe(8);
+  await shoot(page, "app-contrast");
+});
+
 test("a list of people becomes a ZIP with a page for everybody", async ({ page, context }) => {
   const problems = watch(page);
   await website(context);
@@ -730,6 +741,15 @@ test.describe("on a phone", () => {
     const zip = await saved(page, () => page.getByRole("button", { name: "Save the ZIP" }).tap());
     expect([...unzip(zip.bytes).keys()]).toHaveLength(5);
     expect(await overflow(page)).toEqual([]);
+  });
+
+  test("very large text leaves every button in the window", async ({ page }) => {
+    for (const address of ["/", "/editor/", "/team/"]) {
+      await open(page, address);
+      // The same as "Very large" in the settings of the browser.
+      await page.addStyleTag({ content: "html { font-size: 24px !important }" });
+      expect(await overflow(page), address).toEqual([]);
+    }
   });
 
   test("the smallest one shows every signature whole and at rest", async ({ page }) => {

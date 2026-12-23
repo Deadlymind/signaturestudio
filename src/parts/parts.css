@@ -511,3 +511,21 @@ kbd {
   overflow: hidden;
   visibility: hidden;
 }
+
+/* The contrast themes of Windows take backgrounds and shadows away. What is chosen has to be seen all the same. */
+@media (forced-colors: active) {
+  .segments :checked + span,
+  .segments label:hover > :checked + span,
+  .switch :checked + .switch-track {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .switch-track::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .switch :checked + .switch-track::after {
+    background: HighlightText;
+  }
+}

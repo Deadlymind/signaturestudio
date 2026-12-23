@@ -163,8 +163,13 @@ test("shows its own words in full", async ({ page }) => {
 
 // The translations come last, so nobody has seen them on a phone yet.
 test("keeps its words in one piece in every language", async ({ page }) => {
-  test.setTimeout(400_000);
+  test.setTimeout(460_000);
   const found = new Map<string, Set<string>>();
+  const look = async () => {
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    return [...(await torn(page)), ...(over > 0 ? [`the page is ${over} px wider than the screen`] : [])];
+  };
+  const note = (what: string, where: string) => found.set(what, (found.get(what) ?? new Set()).add(where));
   for (const route of pages) {
     await page.goto(route);
     await settle(page, 400);
@@ -181,15 +186,32 @@ test("keeps its words in one piece in every language", async ({ page }) => {
       // On wider pages only the large headlines are looked at.
       for (const width of [1440, 1024, 768, 412, 390, 360, 320]) {
         await page.setViewportSize({ width, height: width > 520 ? 900 : 800 });
-        const look = async () => {
-          const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-          return [...(await torn(page)), ...(over > 0 ? [`the page is ${over} px wider than the screen`] : [])];
-        };
         await page.waitForTimeout(90);
         // A drawing that has not yet taken its new size is no fault: what is found has to stay.
         if (!(await look()).length) continue;
         await page.waitForTimeout(450);
-        for (const one of await look()) found.set(one, (found.get(one) ?? new Set()).add(`${lang} ${width} ${route}`));
+        for (const one of await look()) note(one, `${lang} ${width} ${route}`);
+      }
+    }
+  }
+  // Without animations sizes must be right at once, too, and stay so while a window changes little by little.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const route of pages) {
+    for (const lang of ["de", "ru"]) {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto(`${route}?lang=${lang}`);
+      const spoken = await page.waitForFunction((wanted) => document.documentElement.lang === wanted, lang, { timeout: 3000 }).then(
+        () => true,
+        () => false,
+      );
+      if (!spoken) break;
+      await settle(page, 400);
+      for (const width of [320, 321, 320, 330, 331]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.waitForTimeout(90);
+        if (!(await look()).length) continue;
+        await page.waitForTimeout(450);
+        for (const one of await look()) note(one, `${lang} ${width} ${route} without animations`);
       }
     }
   }

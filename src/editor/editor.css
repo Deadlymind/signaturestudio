@@ -1305,3 +1305,9 @@ img.crop-rounded {
     min-height: 48px;
   }
 }
+/* The name in the header keeps its line on the smallest phones, with the same room as on the other pages. */
+@media (max-width: 350px) {
+  body:has(.workspace) .site-head > .wrap {
+    padding-inline: 10px 2px;
+  }
+}

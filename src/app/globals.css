@@ -367,6 +367,7 @@ svg {
   font-size: 1.45rem;
   line-height: 1;
   letter-spacing: -0.01em;
+  white-space: nowrap;
   text-decoration: none;
 }
 .brand img {

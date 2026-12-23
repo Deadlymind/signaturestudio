@@ -13,6 +13,8 @@ const GAP = 6;
 /** Puts a list next to its button and keeps it inside the window. */
 function placeBeside(popup: HTMLElement, button: HTMLElement): void {
   const at = button.getBoundingClientRect();
+  // Measured in the corner: at its last place there may be less room than it needs.
+  popup.style.left = popup.style.top = "0";
   const { offsetWidth: width, offsetHeight: height } = popup;
   const leftwards = document.documentElement.dir === "rtl";
   const fromStart = leftwards ? at.right - width : at.left;
@@ -90,19 +92,19 @@ export function Menu({ label, button, className = "btn", pages = false, children
             aria-label={label}
             className="menu"
             onKeyDown={move}
-            // Filled before it is shown, so that it can be measured, and only visible once it has its place.
+            // Filled and measured before it is shown, so that it opens at its place.
             onBeforeToggle={(event) => {
               if (event.newState !== "open") return;
-              event.currentTarget.style.visibility = "hidden";
+              const list = event.currentTarget;
               flushSync(() => setOpen(true));
+              list.style.display = "block";
+              if (trigger.current) placeBeside(list, trigger.current);
+              list.style.display = "";
             }}
             onToggle={(event) => {
               const opened = event.newState === "open";
               setOpen(opened);
-              if (!opened || !trigger.current) return;
-              placeBeside(event.currentTarget, trigger.current);
-              event.currentTarget.style.visibility = "";
-              items()[0]?.focus();
+              if (opened) items()[0]?.focus();
             }}
           >
             {open && <Inside value={{ close: () => popup.current?.hidePopover(), menu: !pages }}>{children}</Inside>}

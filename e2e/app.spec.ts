@@ -243,7 +243,7 @@ test("a reload finds everything as it was, and an old signature is opened", asyn
   await context.close();
 });
 
-test("signatures are saved, renamed, deleted and brought back", async ({ page }) => {
+test("signatures are saved, renamed, deleted and brought back", async ({ page, context }) => {
   await open(page);
   await field(page, "Full name").fill("Mara O’Brien");
   await page.keyboard.press("ControlOrMeta+s");
@@ -255,7 +255,14 @@ test("signatures are saved, renamed, deleted and brought back", async ({ page })
   await expect(field(page, "Full name")).toBeFocused();
   await expect(field(page, "Full name")).toHaveValue("");
   await expect(check(page, "Details")).toContainText("Incomplete");
+  // Nothing at all does not push away what lies on the clipboard, and the layouts can still be told apart.
+  await page.evaluate(() => navigator.clipboard.writeText("something better"));
+  await page.locator(".out-copy").click();
+  await expect(toast(page, "Your signature is still empty")).toBeVisible();
+  expect((await pasteIntoMail(context)).plain).toBe("something better");
+  await expect(page.locator(".choice").first()).toContainText("Wren Halloway");
   await shoot(page, "app-new");
+  await field(page, "Full name").focus();
   await page.keyboard.type("Private Mara");
   await choose(page, "Saved signatures");
   const shelf = page.getByRole("dialog", { name: "Saved signatures" });
@@ -365,6 +372,24 @@ test("a banner ends on its day", async ({ page, context }) => {
   await page.getByRole("switch", { name: "Banner" }).click();
   await field(page, "Address of the picture").fill("https://tidewater.example/logo.png");
   await expect(page.locator('.canvas [data-part="banner"]')).toHaveCount(1);
+  // Typed key by key, the field stays in use to the end. Undo shows the day before again, and half a date does not stay.
+  const until = field(page, "Last day");
+  await until.focus();
+  await page.keyboard.type("12312030");
+  await expect(until).toHaveValue("2030-12-31");
+  await expect(until).toBeFocused();
+  await page.waitForTimeout(1000);
+  await until.fill("2031-01-15");
+  await page.locator(".toolbar-steps").getByRole("button", { name: "Undo" }).click();
+  await expect(until).toHaveValue("2030-12-31");
+  await until.focus();
+  await page.keyboard.press("Backspace");
+  await expect(until).toHaveValue("");
+  await page.locator(".toolbar-state").click();
+  await expect(until).toHaveValue("2030-12-31");
+  await page.getByRole("button", { name: "Remove the last day" }).click();
+  await expect(until).toHaveValue("");
+  await expect(until).toBeFocused();
   const day = (from: number) => new Date(Date.now() + from * 86_400_000).toISOString().slice(0, 10);
   await field(page, "Last day").fill(day(3));
   const reminder = await saved(page, () => page.getByRole("button", { name: "Save a reminder" }).click());
@@ -570,6 +595,38 @@ test("a workbook of Excel is opened, corrected and kept", async ({ page }) => {
   await expect(page.locator(".people-line")).toHaveCount(3);
 });
 
+test("a long list keeps the signature and the ZIP beside it", async ({ page }) => {
+  await open(page, "/team/");
+  await page.getByRole("button", { name: "Paste rows" }).click();
+  const rows = Array.from({ length: 60 }, (_, i) => `Person ${i + 1}\tp${i + 1}@tidewater.example`);
+  await page.getByRole("dialog").getByRole("textbox").fill(["Name\tEmail", ...rows].join("\n"));
+  await page.getByRole("button", { name: "Use these rows" }).click();
+  await expect(toast(page, "Opened 60 people")).toBeVisible();
+  // The last person and their signature are seen together, and the button is one turn of the wheel away.
+  await page.getByRole("button", { name: "Show 20 more" }).click();
+  await page.mouse.move(1000, 400);
+  await page.mouse.wheel(0, -2000);
+  await page.mouse.wheel(0, 480);
+  await page.locator(".people-line").last().click();
+  await expect(page.locator(".card h3")).toHaveText("Person 60");
+  await expect(page.locator(".card h3")).toBeInViewport();
+  await expect(page.locator(".people-fields")).toBeInViewport({ ratio: 1 });
+  await shoot(page, "app-team-long");
+  await page.mouse.wheel(0, 440);
+  const save = page.getByRole("button", { name: "Save the ZIP" });
+  await expect(save).toBeInViewport({ ratio: 1 });
+  // Whoever clicks twice gets one ZIP.
+  const files: string[] = [];
+  page.on("download", (one) => files.push(one.suggestedFilename()));
+  await save.dblclick();
+  await expect(toast(page, "Saved 60 signatures")).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.getByRole("button", { name: "Save the page to send" }).dblclick();
+  await expect(toast(page, "Saved Person 60.html")).toBeVisible();
+  await page.waitForTimeout(700);
+  expect(files).toEqual(["Signatures.zip", "Person 60.html"]);
+});
+
 test("the front page writes the signature that the editor opens", async ({ page, context }) => {
   const problems = watch(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -628,6 +685,10 @@ test.describe("on a tablet", () => {
     await check(page, "Details").tap();
     await page.getByRole("button", { name: "Show me where" }).first().tap();
     await expect(page.locator("#panel-body :focus")).toBeVisible();
+    // A message stands above the open check, not on its buttons.
+    await page.locator(".toolbar-copy").tap();
+    await expect(toast(page, "Copied, but look at this first")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.querySelector(".checks")!.getBoundingClientRect().top - Math.max(...[...document.querySelectorAll(".k-toast")].map((one) => one.getBoundingClientRect().bottom)))).toBeGreaterThan(0);
     await shoot(page, "app-tablet-checks");
     expect(await overflow(page)).toEqual([]);
   });

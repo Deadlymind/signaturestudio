@@ -237,6 +237,17 @@
 }
 .people fieldset > ul > li {
   border-bottom: 1px solid var(--line);
+  scroll-margin-block: 6px;
+}
+/* A long list scrolls in itself, so that the signature and the ZIP stay beside it. */
+@media (min-width: 1041px) {
+  .people [data-long] > ul {
+    max-height: max(400px, 100vh - 240px);
+    border-bottom: 1px solid var(--field);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--field) transparent;
+  }
 }
 .people-line {
   position: relative;
@@ -286,7 +297,8 @@
   color: inherit;
 }
 [data-open] > .people-line:has(:focus-visible) {
-  outline-offset: 2px;
+  outline-color: var(--on-accent);
+  outline-offset: -6px;
 }
 .people-fields {
   display: grid;

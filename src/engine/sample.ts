@@ -160,6 +160,9 @@ export function shownConfig(config: SignatureConfig, sample: readonly FieldPath[
   return shown;
 }
 
+/** The example with the look of somebody's signature. It shows the layouts while nothing is written yet. */
+export const exampleLike = ({ templateId, style, language: own }: SignatureConfig, language: string): SignatureConfig => ({ ...shownConfig(sampleConfig(), SAMPLE_FIELDS, language), templateId, style, language: own });
+
 /** Fields from storage that belong to the example, or none. */
 export const sampleFieldsOf = (value: unknown): FieldPath[] => (Array.isArray(value) ? SAMPLE_FIELDS.filter((path) => value.includes(path)) : []);
 

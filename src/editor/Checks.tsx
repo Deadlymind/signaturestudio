@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleCheck, CircleX, Info, TriangleAlert, WandSparkles, X } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { type Check, type CheckId, type Finding, findingsOf, fixAll, type Level } from "@/engine/checks";
 import { plural, t } from "@/i18n";
 
@@ -31,8 +31,23 @@ export function Checks({ checks, onFix, onGo }: ChecksProps) {
   const id = useId();
   const shown = checks.find((one) => one.id === open);
   const clear = fixAll(findingsOf(checks));
+
+  // Messages stand above the bar, however high it is at the moment: see editor.css.
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const section = bar.current;
+    if (!section) return;
+    const { style } = document.body;
+    const sizes = new ResizeObserver(() => style.setProperty("--checks", `${section.offsetHeight}px`));
+    sizes.observe(section);
+    return () => {
+      sizes.disconnect();
+      style.removeProperty("--checks");
+    };
+  }, []);
+
   return (
-    <section className="checks" aria-label="Checks">
+    <section ref={bar} className="checks" aria-label="Checks">
       {shown && (
         <div className="checks-more" id={id}>
           <div className="checks-head">

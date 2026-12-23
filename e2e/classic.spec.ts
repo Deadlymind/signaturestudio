@@ -1,6 +1,6 @@
 // A signature that goes from the classic design to the new one and back. Runs with both designs behind the real web server.
 import { expect, type Page, test } from "@playwright/test";
-import { listen, open, press, stored } from "./both/steps";
+import { button, listen, open, press, shows, stored } from "./both/steps";
 import { website } from "./mail";
 
 /** What the classic design has saved, letter by letter. */
@@ -115,6 +115,22 @@ test("the button leaves nothing behind that was just typed", async ({ page, cont
   await expect(there(page, "Profile photo URL")).toHaveValue("https://tidewater.example/mara.png");
   expect(asked).toEqual([]);
   expect(faults).toEqual([]);
+});
+
+test("where the browser keeps nothing, the button opens a tab of its own", async ({ page, context }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("No room is left.", "QuotaExceededError");
+    };
+  });
+  await open(page, "/editor/", "classic");
+  await there(page, "Full name").fill("Mara O’Brien");
+  await expect(page.getByText("Browser storage is unavailable")).toBeVisible();
+  const opened = context.waitForEvent("page");
+  await button(page, "classic").first().click();
+  const tab = await opened;
+  await shows(tab, "new");
+  await expect(there(page, "Full name")).toHaveValue("Mara O’Brien");
 });
 
 test("only the button that says so deletes the signatures of the classic design", async ({ page }) => {

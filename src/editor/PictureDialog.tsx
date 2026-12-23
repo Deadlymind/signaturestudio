@@ -6,9 +6,10 @@ import { darkPaper } from "@/engine/dark";
 import { layoutOf } from "@/engine/looks";
 import type { PictureKind, SignatureConfig } from "@/engine/types";
 import { locale, t } from "@/i18n";
-import { fileName, readableSize, save } from "@/kit";
+import { fileName, readableSize } from "@/kit";
 import { Dialog } from "@/parts/Dialog";
 import { Segments, Switch } from "@/parts/Fields";
+import { save } from "@/parts/saving";
 import { useLocale } from "@/use-locale";
 import { lookOver, type Made, prepare, type Seen } from "./prepare";
 

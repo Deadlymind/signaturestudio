@@ -40,12 +40,13 @@ interface PeopleProps {
 export function People({ team, people, faults, person, card, fresh, onChoose, onWrite, onAdd, onRemove }: PeopleProps) {
   const [wanted, setWanted] = useState("");
   const [only, setOnly] = useState(false);
-  const small = useMedia("(max-width: 700px)");
-  /** So many lines are drawn at once, and more on demand. */
+  const small = useMedia("(max-width: 1040px)");
+  /** So many lines are drawn at once, and more on demand. Where the ZIP comes after the list, it stays short. */
   const [more, setMore] = useState(0);
   const most = (small ? 12 : 40) + more;
   const group = useId();
   const open = useRef<HTMLDivElement>(null);
+  const picked = useRef(false);
   const wrong = new Map<number, Trouble["kind"][]>();
   for (const { row, kind } of faults) wrong.set(row, [...(wrong.get(row) ?? []), kind]);
   const words = wanted.trim().toLowerCase();
@@ -54,6 +55,12 @@ export function People({ team, people, faults, person, card, fresh, onChoose, on
   const found = people.filter((one) => (!narrowed || wrong.has(one.row) || one.row === person?.row) && (!words || Object.values(one.values).some((value) => value.toLowerCase().includes(words))));
   // Whoever is open is always in sight, also at the end of a long list.
   const shown = found.filter((one, i) => i < most || one.row === person?.row);
+
+  // Whoever has just been opened is seen as a whole, also at the edge of the list.
+  useEffect(() => {
+    if (picked.current) open.current?.closest("li")?.scrollIntoView({ block: "nearest" });
+    picked.current = false;
+  }, [person?.row]);
 
   // Somebody new is at the end of the list, with the name ready to be written over.
   useEffect(() => {
@@ -95,7 +102,7 @@ export function People({ team, people, faults, person, card, fresh, onChoose, on
           )}
         </div>
       )}
-      <fieldset>
+      <fieldset data-long={people.length > 12 || undefined}>
         <legend className="visually-hidden">Choose a person</legend>
         <ul>
           {shown.map((one) => {
@@ -104,7 +111,15 @@ export function People({ team, people, faults, person, card, fresh, onChoose, on
             return (
               <li key={one.row} data-open={here || undefined}>
                 <label className="people-line">
-                  <input type="radio" name={group} checked={here} onChange={() => onChoose(one.row)} />
+                  <input
+                    type="radio"
+                    name={group}
+                    checked={here}
+                    onChange={() => {
+                      picked.current = true;
+                      onChoose(one.row);
+                    }}
+                  />
                   <span translate="no" data-user-content="" dir="auto">
                     <strong>{one.name || one.values["details.email"] || "…"}</strong>
                     <span>{one.values["details.jobTitle"]}</span>

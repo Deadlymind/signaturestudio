@@ -47,17 +47,27 @@ export async function copyRich(html: string, plain: string): Promise<boolean> {
   }
 }
 
+/** What is said about the last copy takes the place of what was said about the one before. */
+const SAID = "copied";
+
+/** Whether there is anything to copy or to save. Nothing at all must not take the place of what is on the clipboard. */
+export function filled(html: string): boolean {
+  if (!html) toast.error(t("Your signature is still empty"), { id: SAID, description: t("Write your name first.") });
+  return html !== "";
+}
+
 /** Whether pictures of the example are shown, which stay behind. */
 const hasOurs = ({ details, banner }: SignatureConfig): boolean => [details.photoUrl, details.logoUrl, banner.enabled ? banner.imageUrl : ""].some(isOurs);
 
 /** Copies a signature the way a program wants it, and says what comes next. */
 export async function copySignature(config: SignatureConfig, language: string, program: Program = programOf("gmail"), warning = ""): Promise<boolean> {
   const html = renderSignature(config, { language });
+  if (!filled(html)) return false;
   if (program.way === "code") return copy(html, t("Copied the code for {program}", { program: t(program.name) }));
   const done = await copyRich(html, renderPlainText(config, { language }));
   const next = hasOurs(config) ? t("Without the pictures of the example. They are only here to look at.") : t("Now paste it into the signature settings of your mail program.");
-  if (!done) toast.error(t("The browser refused to copy"), { description: t("Download the HTML instead, open the file, select everything and copy it.") });
-  else if (warning) toast.warning(t("Copied, but look at this first"), { description: warning, duration: 12_000 });
-  else toast.success(t("Copied the signature"), { description: next });
+  if (!done) toast.error(t("The browser refused to copy"), { id: SAID, description: t("Download the HTML instead, open the file, select everything and copy it.") });
+  else if (warning) toast.warning(t("Copied, but look at this first"), { id: SAID, description: warning, duration: 12_000 });
+  else toast.success(t("Copied the signature"), { id: SAID, description: next });
   return done;
 }

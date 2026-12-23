@@ -13,10 +13,11 @@ import { emptyTeam, fileStems, fromDesign, MOST_PEOPLE, normalizeTeam, type Pers
 import { makeZip, type ZipFile } from "@/engine/zip";
 import { staffRows } from "@/home/staff";
 import { locale, plural, t } from "@/i18n";
-import { fileName, isWriting, save, toast, useCommands, useDraft, useHistory, useIntake } from "@/kit";
+import { fileName, isWriting, toast, useCommands, useDraft, useHistory, useIntake } from "@/kit";
 import { SelectField, Switch } from "@/parts/Fields";
 import { useMedia } from "@/parts/hooks";
 import { Menu, MenuItem } from "@/parts/Menu";
+import { save } from "@/parts/saving";
 import { type KeptTeam, noExtras, normalizeKeptTeam, noTeam, type TeamWork } from "@/store/team";
 import { DRAFTS, useSaved, useWork } from "@/store/work";
 import { Card, type Paper } from "./Card";
@@ -37,8 +38,16 @@ const columnsNamed = (fields: readonly TeamField[]) => {
   const names = named();
   return fields.flatMap((field) => names.find((one) => one.field === field) ?? []);
 };
-/** Lets the page breathe between two pieces of work. */
-const pause = () => new Promise((done) => setTimeout(done));
+/** Says a few times in a second how far the work has come, and lets the page draw it. */
+const reporter = (say: (done: number) => void) => {
+  let since = performance.now();
+  return async (done: number) => {
+    if (performance.now() - since < 60) return;
+    say(done);
+    await new Promise((drawn) => setTimeout(drawn));
+    since = performance.now();
+  };
+};
 
 const EXTRAS: readonly { key: keyof Extras; label: string; hint?: string }[] = [
   { key: "html", label: "The HTML alone, too" },
@@ -176,18 +185,15 @@ export function Team() {
     const files: ZipFile[] = [];
     const listed: Listed[] = [];
     const long: string[] = [];
-    let since = performance.now();
+    const report = reporter(setMade);
     for (const [i, one] of everybody.entries()) {
       const own = signatureFor(design, team, one);
       const html = renderSignature(own, { language });
       files.push(...filesFor(own, language, one.name, stems[i], extras));
       listed.push({ name: one.name, stem: stems[i], html });
       if (html.length > GMAIL_LIMIT) long.push(one.name || stems[i]);
-      if (performance.now() - since < 60) continue;
-      setMade(i + 1);
-      await pause();
+      await report(i + 1);
       if (!here.current) return;
-      since = performance.now();
     }
     const title = team.title || t("Signatures");
     const zip = makeZip([{ name: `${all}.html`, data: overview(listed, title) }, ...files]);
@@ -196,11 +202,12 @@ export function Team() {
     const count = plural(everybody.length, "Saved {count} signature", "Saved {count} signatures");
     if (long.length) {
       toast.warning(count, {
+        id: "saved",
         description: plural(long.length, "{count} of them is longer than Gmail accepts: {names}. Choose a lighter layout.", "{count} of them are longer than Gmail accepts: {names}. Choose a lighter layout.", { names: long.slice(0, 3).join(", ") + (long.length > 3 ? " …" : "") }),
         duration: 20_000,
       });
-    } else if (foreign.length) toast.warning(count, { description: foreign.map((one) => one.text).join(" "), duration: 20_000 });
-    else toast.success(count, { description: t("Send everybody the page with their name. There they copy their signature and find the steps for their mail program."), duration: 15_000 });
+    } else if (foreign.length) toast.warning(count, { id: "saved", description: foreign.map((one) => one.text).join(" "), duration: 20_000 });
+    else toast.success(count, { id: "saved", description: t("Send everybody the page with their name. There they copy their signature and find the steps for their mail program."), duration: 15_000 });
   };
 
   useCommands([

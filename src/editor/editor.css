@@ -1,8 +1,8 @@
 /* The workspace: the form on the left, the letter in the middle, its envelope on the right, checks below. */
 
 body:has(.workspace) {
-  /* Above the checks. */
-  --k-toast-bottom: 76px;
+  /* Above the checks, also while one of them is open. */
+  --k-toast-bottom: calc(var(--checks, 62px) + 14px);
 }
 body:has(.workspace) .site-head > .wrap {
   max-width: none;
@@ -193,7 +193,6 @@ body:has(.workspace) .site-head > .wrap {
   display: grid;
   grid-template-columns: 58px minmax(0, 1fr);
   gap: 6px 14px;
-  align-items: end;
 }
 .picture-line > :is(.picture-ways, .field-hint) {
   grid-column: 1 / -1;
@@ -204,6 +203,7 @@ body:has(.workspace) .site-head > .wrap {
 .picture-thumb {
   display: grid;
   place-items: center;
+  margin-top: 6px;
   width: 58px;
   height: 58px;
   overflow: hidden;

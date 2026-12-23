@@ -1,14 +1,15 @@
 "use client";
 
 import { CalendarPlus, X } from "lucide-react";
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { reminder } from "@/engine/letters";
 import { isDay, LIMITS } from "@/engine/normal";
 import { today } from "@/engine/render";
 import { FIELDS } from "@/engine/types";
 import { locale, plural, t } from "@/i18n";
-import { fileName, save } from "@/kit";
+import { fileName } from "@/kit";
 import { Group, SliderField } from "@/parts/Fields";
+import { save } from "@/parts/saving";
 import { Line, PictureLine } from "./Line";
 import { useEditing } from "./editing";
 
@@ -18,7 +19,13 @@ function LastDay() {
   const { config, change } = useEditing();
   const { until, alt } = config.banner;
   const id = useId();
+  const box = useRef<HTMLInputElement>(null);
   const over = until !== "" && today() > until;
+  const setDay = (day: string) => change((now) => ({ ...now, banner: { ...now.banner, until: day } }), "banner.until");
+  // A date typed key by key is incomplete in between, so the browser keeps what is in the field, and here it only changes from outside.
+  useEffect(() => {
+    if (box.current && box.current.value !== until) box.current.value = until;
+  }, [until]);
   const remind = () => {
     const title = t("Change your email signature: the banner has ended");
     const text = t("The banner “{banner}” was to be shown until {day}. Open SignatureStudio, copy your signature again and paste it over the old one.", { banner: alt.trim() || t("Banner"), day: longDay(until) });
@@ -29,22 +36,34 @@ function LastDay() {
       <div className="field-head">
         <label htmlFor={id}>Last day</label>
         {until && (
-          <button type="button" className="icon-button" aria-label={t("Remove the last day")} title={t("Remove the last day")} onClick={() => change((now) => ({ ...now, banner: { ...now.banner, until: "" } }))}>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={t("Remove the last day")}
+            title={t("Remove the last day")}
+            onClick={() => {
+              setDay("");
+              box.current?.focus();
+            }}
+          >
             <X size={17} strokeWidth={2} aria-hidden="true" />
           </button>
         )}
       </div>
       <input
-        // A date typed key by key is incomplete in between. The browser keeps it until it is whole.
-        key={until ? "set" : "free"}
+        ref={box}
         id={id}
         type="date"
         data-path="banner.until"
         defaultValue={until}
         aria-describedby={`${id}-hint`}
         onChange={(event) => {
-          const day = event.target.value;
-          if (isDay(day) && Number(day.slice(0, 4)) > 1999) change((now) => ({ ...now, banner: { ...now.banner, until: day } }), "banner.until");
+          const { value, validity } = event.target;
+          if (value === "" ? !validity.badInput : isDay(value) && Number(value.slice(0, 4)) > 1999) setDay(value);
+        }}
+        // Half a date counts for nothing, so it does not stay in the field either.
+        onBlur={(event) => {
+          event.target.value = until;
         }}
       />
       <p className="field-hint" id={`${id}-hint`}>

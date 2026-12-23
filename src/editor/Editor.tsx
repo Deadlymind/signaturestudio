@@ -9,16 +9,17 @@ import { htmlFile, letterFile, outlookFolder } from "@/engine/out";
 import { programOf } from "@/engine/programs";
 import type { Reading } from "@/engine/read";
 import { renderPlainText, renderSignature } from "@/engine/render";
-import { freshConfig } from "@/engine/sample";
+import { exampleLike, freshConfig } from "@/engine/sample";
 import { fileStems } from "@/engine/team";
 import type { FieldPath, PictureKind, SignatureConfig } from "@/engine/types";
 import { makeZip } from "@/engine/zip";
 import { t } from "@/i18n";
-import { copy, fileName, save, toast, useCommands, useIntake } from "@/kit";
-import { copySignature } from "@/parts/clipboard";
+import { copy, fileName, toast, useCommands, useIntake } from "@/kit";
+import { copySignature, filled } from "@/parts/clipboard";
 import { PHONE_ROOM, useNatural, useOverflow } from "@/parts/measure";
 import { Menu, MenuItem } from "@/parts/Menu";
 import { pictureFrom } from "@/parts/pictures";
+import { save } from "@/parts/saving";
 import { SignatureView } from "@/parts/SignatureView";
 import { isFresh, putBack, readSettings, type Saved, settingsFile, written } from "@/store/keep";
 import { changeSaved, chooseProgram, newId, useProgram, useSaved, useWork } from "@/store/work";
@@ -79,6 +80,7 @@ export function Editor() {
   const checks = useMemo(() => examine({ config: calm, sample: work.sample, language, natural, tooWide }), [calm, work.sample, language, natural, tooWide]);
   const findings = useMemo(() => findingsOf(checks), [checks]);
   const options = useMemo(() => ({ language, screen: true, picture: pictureFrom(calm.local) }), [language, calm.local]);
+  const worn = useMemo(() => (html ? calm : exampleLike(calm, language)), [html, calm, language]);
 
   const entry = saved.find((one) => one.id === work.activeId);
   const person = shown.details.fullName.trim() || shown.details.company.trim();
@@ -91,19 +93,22 @@ export function Editor() {
 
   /* ------------------------------------------------------------- out */
 
+  const ready = () => filled(renderSignature(shown, { language }));
   const ways: Ways = {
     copy: () => void copySignature(shown, language, programOf(programId), warningOf(findings)),
-    copyHtml: () => void copy(renderSignature(shown, { language }), t("Copied the HTML")),
-    copyPlain: () => void copy(renderPlainText(shown, { language }), t("Copied the plain text")),
-    html: () => save(new Blob([htmlFile(shown, language, name)], { type: "text/html" }), fileName(name, "html", "signature")),
+    copyHtml: () => ready() && void copy(renderSignature(shown, { language }), t("Copied the HTML")),
+    copyPlain: () => ready() && void copy(renderPlainText(shown, { language }), t("Copied the plain text")),
+    html: () => ready() && save(new Blob([htmlFile(shown, language, name)], { type: "text/html" }), fileName(name, "html", "signature")),
     letter: () => {
+      if (!ready()) return;
       const text = letterFile(shown, language, { subject: t("How my signature looks"), text: t("This is a letter to myself, to see my signature where it will be read."), date: new Date() });
       save(new Blob([text], { type: "message/rfc822" }), fileName(t("Letter from {name}", { name }), "eml", "letter"));
     },
     outlook: () => {
+      if (!ready()) return;
       const [stem] = fileStems([name], t("Signature"));
       save(new Blob([makeZip(outlookFolder(shown, language, stem))], { type: "application/zip" }), fileName(t("{name} for Outlook", { name }), "zip", "signature"), { quiet: true });
-      toast.success(t("Saved the files for Outlook"), { description: t("Unpack them into the folder {folder}. After that the signature is in the list of Outlook.", { folder: "%APPDATA%\\Microsoft\\Signatures" }), duration: 20_000 });
+      toast.success(t("Saved the files for Outlook"), { id: "saved", description: t("Unpack them into the folder {folder}. After that the signature is in the list of Outlook.", { folder: "%APPDATA%\\Microsoft\\Signatures" }), duration: 20_000 });
     },
     settings: () => save(new Blob([JSON.stringify(settingsFile(work.config, name, new Date()), null, 2)], { type: "application/json" }), fileName(name, "json", "signature"), { next: [] }),
   };
@@ -396,7 +401,7 @@ export function Editor() {
 
           <div className="middle" ref={middle}>
             <Canvas config={shown} language={language} html={html} view={view} onView={setView} onWrite={writeHere} read={read} />
-            <Strip config={calm} options={options} onLayout={(templateId) => change((now) => ({ ...now, templateId }))} />
+            <Strip config={worn} options={options} onLayout={(templateId) => change((now) => ({ ...now, templateId }))} />
           </div>
 
           <Out programId={programId} onProgram={chooseProgram} ways={ways} trouble={trouble} />

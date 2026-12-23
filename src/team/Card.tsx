@@ -10,11 +10,11 @@ import { renderSignature } from "@/engine/render";
 import { fileStems, fromDesign, type Person, signatureFor, type Team } from "@/engine/team";
 import type { FieldPath, SignatureConfig } from "@/engine/types";
 import { t } from "@/i18n";
-import { save } from "@/kit";
 import { copySignature } from "@/parts/clipboard";
 import { Segments } from "@/parts/Fields";
 import { PHONE_ROOM, useNatural, useOverflow } from "@/parts/measure";
 import { pictureFrom } from "@/parts/pictures";
+import { save } from "@/parts/saving";
 import { SignatureView } from "@/parts/SignatureView";
 import { useProgram } from "@/store/work";
 

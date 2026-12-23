@@ -50,10 +50,12 @@ function EditorLayout() {
         <Link href="/" aria-label="SignatureStudio home" className="shrink-0">
           <LogoMark />
         </Link>
-        <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
+        {/* Below 700 px every pixel is needed since the button for the other design stands here. */}
+        <div className="mx-1 hidden h-5 w-px bg-border min-[700px]:block" />
         <SavedMenu />
         <HistoryButtons />
-        <div className="ms-auto flex items-center gap-1">
+        {/* On the smallest phones that button is on the page before, not in this bar. */}
+        <div className="ms-auto flex shrink-0 items-center gap-1 max-[700px]:gap-1! max-[391px]:px-0! max-[359px]:[&_.ld-design]:hidden!">
           <InstallDialog />
           <LanguageMenu />
 
@@ -154,7 +156,7 @@ function HistoryButtons() {
   }, [undo, redo]);
 
   return (
-    <div className="hidden items-center sm:flex">
+    <div className="hidden items-center max-[700px]:gap-0! sm:flex">
       <Tooltip>
         <TooltipTrigger asChild>
           <Button variant="ghost" size="icon-sm" onClick={undo} disabled={!canUndo} aria-label="Undo">

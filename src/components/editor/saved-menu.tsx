@@ -110,10 +110,10 @@ export function SavedMenu() {
 
   return (
     <>
-      <div className="flex min-w-0 items-center gap-1">
+      <div className="flex min-w-0 items-center gap-1 max-[700px]:gap-1! max-[391px]:px-0!">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="min-w-0 max-w-[220px] gap-1.5 px-2">
+            <Button variant="ghost" className="min-h-8 min-w-0 max-w-[220px] shrink gap-1.5 px-2">
               <span dir="auto" translate="no" className="truncate text-sm font-medium">{activeName}</span>
               {isDirty && <span className="size-1.5 shrink-0 rounded-full bg-amber-500" aria-label="Unsaved changes" />}
               <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />

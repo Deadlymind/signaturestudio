@@ -45,9 +45,17 @@ export function safeLink(raw: string): string {
   if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return ""; // javascript:, data:, file:, etc.
   if (url.startsWith("//")) return `https:${url}`;
   // Bare domain like "example.com/path"
-  if (/^[^\s/@]+\.[^\s/]+/.test(url)) return `https://${url.replace(/["'<>\s]/g, "")}`;
+  if (/^[^\s/@]+\.[^\s/]+/.test(url)) return `https://${url.replace(/[\s"'<>]/g, (letter) => `%${letter.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`)}`;
   return "";
 }
+
+/** The "(0)" in "+44 (0)20" is not dialled from abroad, and "00" is another way to write "+". */
+const international = (number: string): string => number.replace(/^(\s*\(?\s*(?:\+|00)[\d\s./-]*\)?[\s./-]*)\(\s*0\s*\)/, "$1").replace(/^\s*\(?\s*00(?=[\s./-]*[1-9])/, "+");
+
+/** "1-800-PIGEONS": such letters stand for the keys they are printed on. Words behind a whole number do not. */
+const KEYS = "22233344455566677778889999";
+const spelled = (phone: string): string =>
+  /^[+\d\s().-]*\d[\s.-]+[A-Z]{4,}[\dA-Z\s-]*$/.test(phone) && phone.replace(/\D/g, "").length < 7 ? phone.replace(/[A-Z]/g, (letter) => KEYS[letter.charCodeAt(0) - 65]) : phone;
 
 /** Image URLs must be absolute http(s). Anything else (data:, file:, relative) is dropped. */
 export function safeImage(raw: string): string {
@@ -57,14 +65,14 @@ export function safeImage(raw: string): string {
   return url;
 }
 
-export function telHref(phone: string): string {
-  // "ext. 12" is an extension, not more digits to dial, and the "(0)" in "+44 (0)20" is not dialled from abroad.
+export function telHref(written: string): string {
+  const phone = spelled(written.trim());
+  // "ext. 12" is an extension, not more digits to dial.
   // The mark must not follow a letter: the "x" of "Fax 020 7946 0958" is not an extension.
   const mark = /(^|[^a-z])\s*(?:ext\.?|extension|x|#)\s*(?=\d)/i.exec(phone);
   const main = mark ? phone.slice(0, mark.index + mark[1].length) : phone;
   const ext = mark ? phone.slice(mark.index + mark[0].length) : undefined;
-  let digits = main
-    .replace(/^(\s*\+[\d\s]*)\(0\)/, "$1")
+  let digits = international(main)
     .replace(/[^\d+]/g, "")
     .replace(/(?!^)\+.*$/, ""); // a second "+" starts a second number
   // No number has more than 15 digits: "A, B" without "+" keeps the first.
@@ -76,10 +84,7 @@ export function telHref(phone: string): string {
 
 export function whatsappHref(number: string, message: string): string {
   // wa.me wants the country code first: no "(0)", no "00" prefix.
-  const digits = number
-    .replace(/^(\s*\+[\d\s]*)\(0\)/, "$1")
-    .replace(/\D/g, "")
-    .replace(/^00/, "");
+  const digits = international(number).replace(/\D/g, "");
   if (!digits) return "";
   const text = message.trim() ? `?text=${encodeURIComponent(message.trim())}` : "";
   return `https://wa.me/${digits}${text}`;
@@ -254,7 +259,7 @@ export function contactItems(c: SignatureConfig): ContactItem[] {
   const items: ContactItem[] = [];
   if (d.phone.trim()) items.push({ key: "phone", word: "Phone", letter: "T", text: d.phone.trim(), href: telHref(d.phone) });
   if (d.mobile.trim()) items.push({ key: "mobile", word: "Mobile", letter: "M", text: d.mobile.trim(), href: telHref(d.mobile) });
-  if (d.email.trim()) items.push({ key: "email", word: "Email", letter: "E", text: d.email.trim(), href: `mailto:${d.email.trim().replace(/[\s"<>]/g, "").replace(/'/g, "%27")}` });
+  if (d.email.trim()) items.push({ key: "email", word: "Email", letter: "E", text: d.email.trim(), href: `mailto:${encodeURIComponent(d.email.trim().replace(/[\s"<>]/g, "")).replace(/%40/g, "@").replace(/%2B/g, "+").replace(/'/g, "%27")}` });
   const web = safeLink(d.website);
   if (web) items.push({ key: "website", word: "Web", letter: "W", text: displayUrl(d.website.trim()), href: web });
   if (c.whatsapp.enabled) {

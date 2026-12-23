@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useDeferredValue, useRef, useState } from "react";
+import { examine, findingsOf, warningOf } from "@/engine/checks";
 import { PROGRAMS } from "@/engine/programs";
 import { renderSignature, type RenderOptions } from "@/engine/render";
 import { copySignature } from "@/parts/clipboard";
@@ -16,7 +17,7 @@ import "./home.css";
 
 /** The front page works on the same signature as the editor, so nothing has to be handed over. */
 export function Home() {
-  const { config, language, change, write } = useWork();
+  const { work, config, language, change, write } = useWork();
   const [sent, setSent] = useState(0);
   const letter = useRef<LetterHandle>(null);
   const inboxes = useRef<HTMLHeadingElement>(null);
@@ -35,10 +36,11 @@ export function Home() {
       },
     );
   };
+  const copy = () => void copySignature(config, language, undefined, warningOf(findingsOf(examine({ config, sample: work.sample, language }))));
   return (
     <>
       <Letter ref={letter} config={config} language={language} onWrite={write} onSend={send} />
-      <Inboxes heading={inboxes} html={renderSignature(calm, options)} name={calm.details.fullName.trim() || calm.details.company.trim()} sent={sent} onCopy={() => void copySignature(config, language)} />
+      <Inboxes heading={inboxes} html={renderSignature(calm, options)} name={calm.details.fullName.trim() || calm.details.company.trim()} sent={sent} onCopy={copy} />
       <StampSheet
         config={calm}
         options={options}

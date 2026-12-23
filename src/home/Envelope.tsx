@@ -20,21 +20,23 @@ export function Envelope({ ref, config }: { ref: Ref<HTMLDivElement>; config: Si
             <p>One reply</p>
           </div>
           <svg className="postmark" viewBox="0 0 230 120" width="230" height="120" fill="none" stroke="currentColor" strokeWidth="2.4">
-            <circle cx="60" cy="60" r="50" />
-            <circle cx="60" cy="60" r="33" />
-            <path id="postmark-over" d="M19 60 a41 41 0 0 1 82 0" stroke="none" />
-            <path id="postmark-under" d="M12 60 a48 48 0 0 0 96 0" stroke="none" />
-            <text>
-              <textPath href="#postmark-over" startOffset="50%" textAnchor="middle">
-                SignatureStudio
-              </textPath>
-            </text>
-            <text>
-              <textPath href="#postmark-under" startOffset="50%" textAnchor="middle">
-                Loadout
-              </textPath>
-            </text>
-            <path d="M44 62 L56 71 L78 48" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            <g>
+              <circle cx="60" cy="60" r="50" />
+              <circle cx="60" cy="60" r="33" />
+              <path id="postmark-over" d="M19 60 a41 41 0 0 1 82 0" stroke="none" />
+              <path id="postmark-under" d="M12 60 a48 48 0 0 0 96 0" stroke="none" />
+              <text>
+                <textPath href="#postmark-over" startOffset="50%" textAnchor="middle">
+                  SignatureStudio
+                </textPath>
+              </text>
+              <text>
+                <textPath href="#postmark-under" startOffset="50%" textAnchor="middle">
+                  Loadout
+                </textPath>
+              </text>
+              <path d="M44 62 L56 71 L78 48" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
             {[34, 48, 62, 76, 90].map((y) => (
               <path key={y} d={`M114 ${y} c10 -9 18 -9 28 0 s18 9 28 0 s18 -9 28 0 s18 9 28 0`} />
             ))}

@@ -2,7 +2,7 @@
 
 import { ClipboardCopy, FileDown, Moon, Sun } from "lucide-react";
 import { useMemo } from "react";
-import { examine, findingsOf, iconsIn } from "@/engine/checks";
+import { examine, findingsOf, iconsIn, strangers, warningOf } from "@/engine/checks";
 import { darkPaper } from "@/engine/dark";
 import { filesFor } from "@/engine/parcel";
 import { programOf } from "@/engine/programs";
@@ -29,6 +29,8 @@ interface CardProps {
   /** What still belongs to the example in the design. */
   sample: readonly FieldPath[];
   team: Team;
+  /** The list of the example is open: there is nothing to say about the example in it. */
+  example: boolean;
   person: Person;
   language: string;
   paper: Paper;
@@ -36,7 +38,7 @@ interface CardProps {
 }
 
 /** The signature of one person, on white and on dark paper, and what somebody should know about it. */
-export function Card({ design, sample, team, person, language, paper, onPaper }: CardProps) {
+export function Card({ design, sample, team, example, person, language, paper, onPaper }: CardProps) {
   const programId = useProgram();
   const own = useMemo(() => signatureFor(design, team, person), [design, team, person]);
   const html = useMemo(() => renderSignature(own, { language, screen: true, picture: pictureFrom(own.local) }), [own, language]);
@@ -46,6 +48,9 @@ export function Card({ design, sample, team, person, language, paper, onPaper }:
     () => findingsOf(examine({ config: own, sample: fromDesign(team, sample), language, natural, tooWide })).filter((one) => one.level !== "note"),
     [own, team, sample, language, natural, tooWide],
   );
+  // What the design has left from the example is the same for everybody. It is said beside the ZIP.
+  const foreign = strangers(findings);
+  const personal = findings.filter((one) => !foreign.includes(one));
   const name = person.name || t("Somebody without a name");
   return (
     <section className="card" aria-label={t("The signature of {name}", { name })}>
@@ -58,9 +63,9 @@ export function Card({ design, sample, team, person, language, paper, onPaper }:
       <div className="card-paper" style={paper === "dark" ? { colorScheme: "dark", background: darkPaper } : { colorScheme: "light", background: "#fff" }}>
         <SignatureView html={html} label={t("The signature of {name}", { name })} follows />
       </div>
-      {findings.length > 0 && (
+      {personal.length > 0 && (
         <ul className="trouble" translate="no">
-          {findings.map((one) => (
+          {personal.map((one) => (
             <li key={one.id} className={`trouble-${one.level}`}>
               {one.text}
             </li>
@@ -68,7 +73,7 @@ export function Card({ design, sample, team, person, language, paper, onPaper }:
         </ul>
       )}
       <div className="card-ways">
-        <button type="button" className="btn btn-small" onClick={() => void copySignature(own, language, programOf(programId))}>
+        <button type="button" className="btn btn-small" onClick={() => void copySignature(own, language, programOf(programId), warningOf(example ? personal : findings))}>
           <ClipboardCopy size={18} strokeWidth={1.9} aria-hidden="true" />
           Copy signature
         </button>

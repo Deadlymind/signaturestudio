@@ -34,6 +34,10 @@ const mara = async (page: Page) => {
   await field(page, "Address").fill("Kai 7, 20457 Hamburg");
   await field(page, "Address of the photo").fill("https://tidewater.example/mara.png");
   await field(page, "Address of the logo").fill("https://tidewater.example/logo.png");
+  await page.getByRole("tab", { name: "Links" }).click();
+  await field(page, "LinkedIn").fill("linkedin.com/in/mara-obrien-example");
+  await field(page, "Instagram").fill("@tidewater.ferries.example");
+  await page.getByRole("tab", { name: "Person" }).click();
 };
 
 test("the letter and the form write the same lines, and every step can be taken back", async ({ page }) => {
@@ -103,6 +107,8 @@ test("what is pasted is what was shown, letter by letter and pixel by pixel", as
     "+49 (0)30 123456": "tel:+4930123456",
     "mara.obrien+fracht@tidewater.example": "mailto:mara.obrien+fracht@tidewater.example",
     "tidewater.example/team?x=1&y=2": "https://tidewater.example/team?x=1&y=2",
+    LinkedIn: "https://linkedin.com/in/mara-obrien-example",
+    Instagram: "https://www.instagram.com/tidewater.ferries.example",
   });
   expect(links.pictures).toEqual([
     { src: "https://tidewater.example/mara.png", width: "96", alt: "Mara “Moor” O’Brien & Söhne <AG>" },
@@ -261,6 +267,28 @@ test("signatures are saved, renamed, deleted and brought back", async ({ page })
   // Opening it put the other one away. One step back, and it is there again.
   await steps(page, "Undo").click();
   await expect(field(page, "Full name")).toHaveValue("Private Mara");
+});
+
+test("nobody sends the lines of the example unawares", async ({ page, context }) => {
+  await website(context);
+  await open(page);
+  // Whoever only looks round is left alone.
+  await page.locator(".out-copy").click();
+  await expect(toast(page, "Copied the signature")).toBeVisible();
+  for (const [label, text] of [["Full name", "Mara O’Brien"], ["Job title", "Harbour pilot"], ["Company", "Tidewater"], ["Email", "mara@tidewater.example"], ["Phone", "+49 (0)30 123456"], ["Website", "tidewater.example"], ["Address", ""], ["Address of the photo", ""], ["Address of the logo", ""]]) await field(page, label).fill(text);
+  // Every line is her own now. The two networks are not.
+  await expect(check(page, "Details")).toContainText("Yours");
+  await expect(page.locator(".out .trouble")).toHaveText("These networks lead to the pages of the example: LinkedIn, Instagram.");
+  await page.locator(".out-copy").click();
+  await expect(toast(page, "Copied, but look at this first")).toBeVisible();
+  await check(page, "Links").click();
+  await page.getByRole("button", { name: "Take them out" }).click();
+  await expect(page.locator(".canvas .sig")).not.toContainText("LinkedIn");
+  await expect(page.locator(".out .trouble")).toHaveCount(0);
+  await page.locator(".out-copy").click();
+  await expect(toast(page, "Copied the signature")).toBeVisible();
+  const { html } = await pasteIntoMail(context);
+  expect(html).not.toMatch(/pigeon|wren|example\/sample/i);
 });
 
 test("the checks say what is wrong, and repair it", async ({ page, context }) => {
@@ -445,6 +473,9 @@ test("a list of people becomes a ZIP with a page for everybody", async ({ page, 
   await field(page, "Website").fill("https://tidewater.example");
   await field(page, "Address of the logo").fill("https://tidewater.example/logo.png");
   await page.getByRole("radio", { name: "Corporate" }).last().click();
+  await page.getByRole("tab", { name: "Links" }).click();
+  await field(page, "LinkedIn").fill("linkedin.com/company/tidewater-ferries-example");
+  await field(page, "Instagram").fill("@tidewater.ferries.example");
   await expect(page.locator(".toolbar-state")).toHaveText("Kept in this browser");
   await page.getByRole("link", { name: "Team", exact: true }).click();
   await settle(page);
@@ -470,7 +501,12 @@ test("a list of people becomes a ZIP with a page for everybody", async ({ page, 
   await page.getByRole("switch", { name: "Plain text, too" }).click();
   await shoot(page, "app-team-dark-paper", true);
 
+  // The address in the design is the only thing nobody has changed, and it would go out three times.
+  const said = "Still from the example: address.";
+  await expect(page.locator(".envelope .trouble")).toHaveText(said);
+  await expect(card).not.toContainText(said);
   const zip = await saved(page, () => page.getByRole("button", { name: "Save the ZIP" }).click());
+  await expect(page.locator("[data-kit]").getByText(said)).toBeVisible();
   expect(zip.name).toBe("Signatures Fähren.zip");
   const files = unzip(zip.bytes);
   const people = ["Mara O’Brien", "Björn “Bo” Großmann", "Zoë Quist"];
@@ -538,6 +574,8 @@ test("the front page writes the signature that the editor opens", async ({ page,
   const problems = watch(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/");
+  // Also on a low laptop nobody has to scroll to find out what can be done here.
+  await expect(page.getByRole("button", { name: "Send", exact: true })).toBeInViewport({ ratio: 1 });
   const name = page.locator(".letter [data-field='details.fullName']");
   await name.click();
   await page.keyboard.press("ControlOrMeta+a");
@@ -553,6 +591,8 @@ test("the front page writes the signature that the editor opens", async ({ page,
   await page.locator(".stamp").filter({ hasText: "Executive" }).click();
   await page.getByRole("radio", { name: "Bottle green" }).click();
   await page.locator(".after").getByRole("button", { name: "Copy signature" }).click();
+  // Only the name is written here, so the number in it is still a stranger's.
+  await expect(toast(page, "Still from the example: job title, company, email, phone, website, address.")).toBeVisible();
   const { html } = await pasteIntoMail(context);
   expect(html).toContain("Mara O’Brien");
   expect(html.toUpperCase()).toContain("#0F6B5C");

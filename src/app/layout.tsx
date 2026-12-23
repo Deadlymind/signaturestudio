@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Ancizar_Sans, Ancizar_Serif, Story_Script } from "next/font/google";
+import { Ancizar_Sans, Ancizar_Serif } from "next/font/google";
 import { DesignArrives } from "@/design/arrive";
 import { Arrive } from "@/kit/Arrive";
 import { Shell } from "@/shell/Shell";
@@ -7,10 +7,10 @@ import { SITE } from "@/site";
 import { LanguageRuntime } from "./language";
 import "./globals.css";
 
-// Two faces of one family, drawn at the national university of Colombia. The pen writes one line on a page.
-const serif = Ancizar_Serif({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-ancizar-serif" });
-const sans = Ancizar_Sans({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-ancizar" });
-const pen = Story_Script({ subsets: ["latin", "latin-ext"], weight: "400", display: "swap", variable: "--font-story" });
+// Two faces of one family, drawn at the national university of Colombia. Only the plain letters are fetched
+// ahead: those for Polish or Turkish come when a page needs them.
+const serif = Ancizar_Serif({ subsets: ["latin"], display: "swap", variable: "--font-ancizar-serif" });
+const sans = Ancizar_Sans({ subsets: ["latin"], display: "swap", variable: "--font-ancizar" });
 
 const card = { url: "/social/en.png", width: 1200, height: 630 };
 
@@ -37,7 +37,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${serif.variable} ${sans.variable} ${pen.variable}`}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${serif.variable} ${sans.variable}`}>
       <head>
         <DesignArrives here="new" />
       </head>

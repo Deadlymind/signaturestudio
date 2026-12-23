@@ -9,7 +9,7 @@ import { displayUrl, isEmail, isOurs, safeImage, safeLink, telHref, whatsappDigi
 import { layoutOf } from "./looks";
 import { fitsNetwork, ICON_HOST, NETWORKS, socialHref } from "./networks";
 import { renderPlainText, renderSignature, today as todayNow } from "./render";
-import { isPersonal, stillSample } from "./sample";
+import { isPersonal, isSampleProfile, stillSample } from "./sample";
 import type { FieldPath, PictureKind, SignatureConfig } from "./types";
 
 export type CheckId = "details" | "links" | "pictures" | "alt" | "contrast" | "size" | "length";
@@ -104,10 +104,24 @@ function details({ config, sample = [] }: Look, plain: string): Check {
 
 /* ----------------------------------------------------------------- links */
 
-function links({ config }: Look, html: string): Check {
+function links({ config, sample = [] }: Look, html: string): Check {
   const { details: d, cta, meeting, whatsapp, banner } = config;
   const findings: Finding[] = [];
   const add = (id: string, level: Finding["level"], text: string, target?: Target, fix?: Fix) => findings.push({ id, level, text, target, fix });
+  if (!onlyLooking({ config, sample })) {
+    const left = stillSample(config, sample);
+    const strangers = config.socials.filter((one) => one.enabled && isSampleProfile(one.url));
+    if (strangers.length) {
+      const list = strangers.map((one) => NETWORKS[one.network].label).join(", ");
+      add("socials-example", "warn", t("These networks lead to the pages of the example: {list}.", { list }), "socials", {
+        label: t("Take them out"),
+        apply: (now) => ({ ...now, socials: now.socials.map((one) => (isSampleProfile(one.url) ? { ...one, url: "", enabled: false } : one)) }),
+      });
+    }
+    for (const [group, path, name] of [["cta", "cta.url", "Button"], ["meeting", "meeting.url", "Meeting button"], ["banner", "banner.linkUrl", "Banner"]] as const) {
+      if (config[group].enabled && left.includes(path)) add(`${group}-link-example`, "warn", t("{what}: it still leads to the example.", { what: t(name) }), path, switchOff(group));
+    }
+  }
   const insecure = (path: FieldPath, what: string) => {
     if (/^\s*http:/i.test(readField(config, path)) && safeLink(readField(config, path))) add(`http-${path}`, "note", t("{what}: the address begins with http. Most sites answer to https as well.", { what }), path, secure(path));
   };
@@ -393,5 +407,9 @@ const isExample = ({ id }: Finding): boolean => id === "sample" || id.endsWith("
 /** Everything with a clear answer, in one step. Data of the example is not cleared without asking. */
 export const fixAll = (findings: readonly Finding[]) => findings.filter((one) => one.fix && !isExample(one) && one.level !== "note");
 
+/** Lines, links and pictures of the example in a signature that somebody has made their own. */
+export const strangers = (findings: readonly Finding[]) => findings.filter((one) => one.level === "warn" && isExample(one));
 /** What must not surprise anybody after pasting. */
-export const surprises = (findings: readonly Finding[]) => findings.filter((one) => one.level === "stop" || (one.level === "warn" && isExample(one)));
+export const surprises = (findings: readonly Finding[]) => findings.filter((one) => one.level === "stop" || strangers([one]).length > 0);
+/** The same in one paragraph, for the message after copying. */
+export const warningOf = (findings: readonly Finding[]): string => surprises(findings).map((one) => one.text).join(" ");

@@ -28,7 +28,6 @@
 
   --serif: var(--font-ancizar-serif), "Palatino Linotype", Palatino, Georgia, serif;
   --sans: var(--font-ancizar), "Segoe UI", system-ui, sans-serif;
-  --pen: var(--font-story), "Segoe Script", "Snell Roundhand", cursive;
   --wide: 1240px;
   --side: clamp(16px, 4vw, 56px);
   --quick: 0.16s ease-out;

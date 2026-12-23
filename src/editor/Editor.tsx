@@ -2,7 +2,7 @@
 
 import { BookOpenText, ChevronDown, ClipboardCopy, FileDown, FilePlus2, FileUp, Languages, Link2, PanelsTopLeft, Palette, Redo2, Save as SaveIcon, SaveAll, ScanText, Undo2, UserRound, X } from "lucide-react";
 import { type KeyboardEvent, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { examine, type Finding, findingsOf, iconsIn, surprises, type Target } from "@/engine/checks";
+import { examine, type Finding, findingsOf, iconsIn, surprises, type Target, warningOf } from "@/engine/checks";
 import { inLanguage, readIn, variantOf } from "@/engine/fields";
 import { LAYOUTS } from "@/engine/looks";
 import { htmlFile, letterFile, outlookFolder } from "@/engine/out";
@@ -92,7 +92,7 @@ export function Editor() {
   /* ------------------------------------------------------------- out */
 
   const ways: Ways = {
-    copy: () => void copySignature(shown, language, programOf(programId), trouble.map((one) => one.text).join(" ")),
+    copy: () => void copySignature(shown, language, programOf(programId), warningOf(findings)),
     copyHtml: () => void copy(renderSignature(shown, { language }), t("Copied the HTML")),
     copyPlain: () => void copy(renderPlainText(shown, { language }), t("Copied the plain text")),
     html: () => save(new Blob([htmlFile(shown, language, name)], { type: "text/html" }), fileName(name, "html", "signature")),

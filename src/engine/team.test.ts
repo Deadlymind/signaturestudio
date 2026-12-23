@@ -167,7 +167,7 @@ describe("people", () => {
     expect(renderSignature(config)).toContain("https://www.linkedin.com/in/ida-finch");
     expect(renderSignature(signatureFor(design, team, bo))).not.toMatch(/linkedin|7946/);
     // The page of the company is everybody's.
-    expect(renderSignature(signatureFor(design, team, bo))).toContain("pigeon.and.daughters.example");
+    expect(renderSignature(signatureFor(design, team, bo))).toContain("instagram.com/pigeon.and.daughters");
   });
 
   it("shares what it is told to share", () => {

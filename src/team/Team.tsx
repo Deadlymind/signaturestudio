@@ -3,13 +3,13 @@
 import { ChevronDown, ClipboardPaste, FileDown, FileUp, FolderArchive, ListX, PencilLine, Redo2, Table2, Undo2, UserRoundPlus, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GMAIL_LIMIT } from "@/engine/checks";
+import { examine, findingsOf, GMAIL_LIMIT, strangers } from "@/engine/checks";
 import { type Extras, filesFor, type Listed, overview } from "@/engine/parcel";
 import { renderSignature } from "@/engine/render";
 import { shownConfig } from "@/engine/sample";
 import { readTable } from "@/engine/sheet";
 import { commaOf, csvFile, parseTable } from "@/engine/table";
-import { emptyTeam, fileStems, MOST_PEOPLE, normalizeTeam, type Person, peopleOf, signatureFor, type Team as List, TEAM_FIELDS, type TeamField, teamOf, troubles, withCell, withNewColumn, withoutRow, withPerson } from "@/engine/team";
+import { emptyTeam, fileStems, fromDesign, MOST_PEOPLE, normalizeTeam, type Person, peopleOf, signatureFor, type Team as List, TEAM_FIELDS, type TeamField, teamOf, troubles, withCell, withNewColumn, withoutRow, withPerson } from "@/engine/team";
 import { makeZip, type ZipFile } from "@/engine/zip";
 import { staffRows } from "@/home/staff";
 import { locale, plural, t } from "@/i18n";
@@ -79,11 +79,14 @@ export function Team() {
 
   const entry = saved.find((one) => one.id === list.design);
   const design = entry ? shownConfig(entry.config, entry.sample, language) : config;
+  const sample = entry ? entry.sample : work.sample;
   const people = team ? peopleOf(team, chosen) : [];
   const faults = team ? troubles(team, people) : [];
   const person = people.find((one) => one.row === chosen) ?? people[0];
   const wrong = new Set(faults.map((one) => one.row)).size;
   const isExample = team !== null && JSON.stringify(team.rows) === JSON.stringify(staffRows());
+  /** What the design has left from the example goes into every signature. */
+  const foreign = team && person && !isExample ? strangers(findingsOf(examine({ config: signatureFor(design, team, person), sample: fromDesign(team, sample), language }))) : [];
 
   /* -------------------------------------------------------------- lists */
 
@@ -196,7 +199,8 @@ export function Team() {
         description: plural(long.length, "{count} of them is longer than Gmail accepts: {names}. Choose a lighter layout.", "{count} of them are longer than Gmail accepts: {names}. Choose a lighter layout.", { names: long.slice(0, 3).join(", ") + (long.length > 3 ? " …" : "") }),
         duration: 20_000,
       });
-    } else toast.success(count, { description: t("Send everybody the page with their name. There they copy their signature and find the steps for their mail program."), duration: 15_000 });
+    } else if (foreign.length) toast.warning(count, { description: foreign.map((one) => one.text).join(" "), duration: 20_000 });
+    else toast.success(count, { description: t("Send everybody the page with their name. There they copy their signature and find the steps for their mail program."), duration: 15_000 });
   };
 
   useCommands([
@@ -268,7 +272,7 @@ export function Team() {
   }
 
   const title = team.title || t("Your list");
-  const card = person && <Card design={design} sample={entry ? entry.sample : work.sample} team={team} person={person} language={language} paper={paper} onPaper={setPaper} />;
+  const card = person && <Card design={design} sample={sample} team={team} example={isExample} person={person} language={language} paper={paper} onPaper={setPaper} />;
   const openName = config.details.fullName.trim() || config.details.company.trim() || t("Untitled signature");
   const free = TEAM_FIELDS.filter((one) => !team.columns.includes(one.field));
 
@@ -355,6 +359,15 @@ export function Team() {
                   )
                 }
               />
+              {foreign.length > 0 && (
+                <ul className="trouble" translate="no">
+                  {foreign.map((one) => (
+                    <li key={one.id} className={`trouble-${one.level}`}>
+                      {one.text}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="team-extras">
                 {EXTRAS.map(({ key, label, hint }) => (
                   <Switch key={key} label={label} hint={extras[key] ? hint : undefined} value={extras[key]} onChange={(on) => setExtras((now) => ({ ...now, [key]: on }))} />

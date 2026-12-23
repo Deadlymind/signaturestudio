@@ -135,10 +135,17 @@ export function formerSample(): SignatureConfig {
   );
 }
 
-const SEEDS = new Set([sampleConfig(), formerSample()].flatMap((config) => SAMPLE_FIELDS.map((path) => readField(config, path)).filter(Boolean)));
+const SEEDS = [sampleConfig(), formerSample()].flatMap((config) => SAMPLE_FIELDS.map((path) => readField(config, path)).filter(Boolean));
+const PROFILES = new Set([sampleConfig(), formerSample()].flatMap((config) => config.socials.map((one) => one.url).filter(Boolean)));
 
-/** What is still the example's, out of the fields that once were. */
-export const stillSample = (config: SignatureConfig, sample: readonly FieldPath[]): FieldPath[] => sample.filter((path) => SEEDS.has(readField(config, path)));
+/** What is still the example's, out of the fields that once were, in English or in the language of the app. */
+export function stillSample(config: SignatureConfig, sample: readonly FieldPath[]): FieldPath[] {
+  const known = new Set(SEEDS.flatMap((text) => [text, t(text)]));
+  return sample.filter((path) => known.has(readField(config, path)));
+}
+
+/** The pages of the example on its networks. They stand in every signature that began with it. */
+export const isSampleProfile = (url: string): boolean => PROFILES.has(url.trim());
 
 /**
  * The signature as it is shown and copied: untouched texts of the example read in the language of the app.

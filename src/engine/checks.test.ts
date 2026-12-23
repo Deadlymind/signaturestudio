@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { setDictionary } from "@/i18n";
 import { type CheckId, examine, findingsOf, fixAll, GMAIL_LIMIT, iconsIn, type Look, surprises } from "./checks";
 import { contrast, nearest, textOn } from "./colour";
 import { darken, pairsOf } from "./dark";
@@ -6,7 +7,7 @@ import { writeField } from "./fields";
 import { INKS, LAYOUTS } from "./looks";
 import { renderSignature } from "./render";
 import { LOGO, PHOTO, wren } from "./fixture";
-import { SAMPLE_FIELDS, sampleConfig } from "./sample";
+import { SAMPLE_FIELDS, sampleConfig, shownConfig } from "./sample";
 import type { SignatureConfig } from "./types";
 
 const natural = { [PHOTO]: { width: 320, height: 320 }, [LOGO]: { width: 360, height: 150 } };
@@ -74,6 +75,34 @@ describe("links", () => {
     fixes(config, "links", "cta-url");
     fixes(config, "links", "social-x");
   });
+  it("finds the pages of the example in the signature of somebody else", () => {
+    const { details } = wren();
+    const mine: SignatureConfig = { ...sampleConfig(), details: { ...details, fullName: "Bo", jobTitle: "Baker", company: "Crumb", email: "bo@crumb.example", phone: "+49 30 555", website: "crumb.example", address: "" } };
+    const sample = { sample: SAMPLE_FIELDS };
+    expect(check(mine, "details", sample).value).toBe("Yours");
+    const found = check(mine, "links", sample);
+    expect(found.findings).toMatchObject([{ id: "socials-example", level: "warn", text: "These networks lead to the pages of the example: LinkedIn, Instagram." }]);
+    expect(surprises(found.findings)).toHaveLength(1);
+    expect(renderSignature(fixes(mine, "links", "socials-example", sample))).not.toMatch(/linkedin|instagram/i);
+    // A button that was only switched on leads there, too, until it has an address of its own.
+    const button = { ...mine, cta: { ...mine.cta, enabled: true } };
+    expect(ids(button, "links", sample)).toEqual(["socials-example", "cta-link-example"]);
+    expect(ids(writeField(button, "cta.url", "crumb.example"), "links", sample)).toEqual(["socials-example"]);
+    // Whoever only looks round is left alone, and so is somebody with pages of their own.
+    expect(ids(sampleConfig(), "links", sample)).toEqual([]);
+    expect(ids({ ...mine, socials: mine.socials.map((one) => (one.network === "linkedin" ? { ...one, url: "linkedin.com/in/bo" } : { ...one, enabled: false })) }, "links", sample)).toEqual([]);
+  });
+  it("knows the example in every language", () => {
+    setDictionary("de", { "Head of Return Flights": "Leitung Rückflüge", "Book a return flight": "Rückflug buchen" });
+    try {
+      const shown = shownConfig(sampleConfig(), SAMPLE_FIELDS, "de");
+      expect(shown.details.jobTitle).toBe("Leitung Rückflüge");
+      expect(surprises(findingsOf(examine({ config: shown, natural, sample: SAMPLE_FIELDS, language: "de", today: "2026-12-22" })))).toEqual([]);
+      expect(check(writeField(shown, "details.fullName", "Bo"), "details", { sample: SAMPLE_FIELDS }).findings[0].text).toContain("job title, company");
+    } finally {
+      setDictionary("en", {});
+    }
+  });
   it("turns http into https", () => {
     const next = fixes(writeField(wren(), "details.website", "http://pigeon.example"), "links", "http-details.website");
     expect(next.details.website).toBe("https://pigeon.example");
@@ -85,7 +114,7 @@ describe("pictures", () => {
     const { details } = sampleConfig();
     const mine = { ...sampleConfig(), details: { ...wren().details, fullName: "Bo", jobTitle: "Baker", email: "bo@crumb.example", photoUrl: details.photoUrl } };
     const found = findingsOf(examine({ config: mine, natural, sample: SAMPLE_FIELDS, today: "2026-12-22" }));
-    expect(surprises(found).map((one) => one.id)).toEqual(["sample", "photo-example"]);
+    expect(surprises(found).map((one) => one.id)).toEqual(["sample", "socials-example", "photo-example"]);
     expect(fixes(mine, "pictures", "photo-example", { sample: SAMPLE_FIELDS }).details.photoUrl).toBe("");
     expect(fixAll(found)).toEqual([]);
   });

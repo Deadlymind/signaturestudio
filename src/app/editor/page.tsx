@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import { EditorLoader } from "@/components/editor/editor-loader";
+import { Editor } from "@/editor/Editor";
+import { Header } from "@/shell/Header";
 
 export const metadata: Metadata = {
-  title: "Signature Editor",
-  description:
-    "Design your HTML email signature with live preview. Choose a template, add your details, social icons, CTA and banner, then copy it to Gmail, Outlook, Apple Mail or Thunderbird.",
-  alternates: { canonical: "/editor" },
+  title: "Editor",
+  description: "Write your signature right in the letter, choose from ten layouts, check pictures, links and dark mode, and copy it for your mail program.",
+  alternates: { canonical: "/editor/" },
 };
 
 export default function EditorPage() {
-  return <EditorLoader />;
+  return (
+    <>
+      <Header />
+      <main id="content" className="workspace">
+        <Editor />
+      </main>
+    </>
+  );
 }

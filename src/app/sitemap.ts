@@ -1,12 +1,9 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/lib/site";
+import { PAGES } from "@/shell/pages";
+import { SITE } from "@/site";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: `${SITE.url}/`, changeFrequency: "monthly", priority: 1 },
-    { url: `${SITE.url}/editor`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${SITE.url}/guides`, changeFrequency: "monthly", priority: 0.7 },
-  ];
+  return PAGES.map(({ href }) => ({ url: `${SITE.url}${href}`, changeFrequency: "monthly", priority: href === "/" ? 1 : 0.6 }));
 }

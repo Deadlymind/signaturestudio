@@ -1,0 +1,883 @@
+/* The front page: a letter on its envelope, the inboxes it reaches, a sheet of stamps, the parts, the staff. */
+
+/* The letter ------------------------------------------------------------ */
+
+.desk {
+  position: relative;
+  z-index: 2;
+  padding-block: 20px clamp(64px, 8vw, 120px);
+  overflow-x: clip;
+}
+.desk-inner {
+  position: relative;
+}
+.letter {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 780px);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 22px 44px -30px rgb(10 22 45 / 0.55);
+}
+.letter-head {
+  margin: 0;
+  padding-inline: clamp(20px, 4.4vw, 52px);
+}
+.letter-head > div {
+  display: flex;
+  gap: 16px;
+  padding-block: 9px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.4;
+}
+.letter-head dt {
+  flex: none;
+  min-width: 4.4em;
+  color: var(--muted);
+}
+.letter-head dd {
+  margin: 0;
+  min-width: 0;
+}
+.letter-body {
+  padding: clamp(24px, 3vw, 36px) clamp(20px, 4.4vw, 52px) clamp(22px, 2.6vw, 32px);
+}
+.letter h1 {
+  font-size: clamp(2.75rem, 1.55rem + 5vw, 5.5rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.028em;
+}
+.letter-body > p {
+  max-width: 33em;
+  margin-top: 16px;
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+.closing {
+  margin-top: 18px;
+}
+.pen {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  margin-block: 0 16px;
+  color: var(--blue);
+  font-family: var(--pen);
+  font-size: clamp(3rem, 2.2rem + 2.4vw, 4.2rem);
+  line-height: 1.12;
+  animation: write 1.1s 0.25s cubic-bezier(0.5, 0.1, 0.4, 1) backwards;
+}
+.pen span {
+  display: block;
+  padding-inline: 4px 12px;
+}
+.pen svg {
+  position: absolute;
+  inset-inline-start: 6px;
+  bottom: -9px;
+  width: 100%;
+  height: 24px;
+}
+.pen path {
+  stroke-dasharray: 1;
+  animation: stroke 0.55s 1.2s ease-out backwards;
+}
+@keyframes write {
+  from {
+    clip-path: inset(-30% 100% -30% -5%);
+  }
+  to {
+    clip-path: inset(-30% -5% -30% -5%);
+  }
+}
+@keyframes stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.letter-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 16px clamp(20px, 4.4vw, 52px) 18px;
+  border-top: 1px solid var(--line);
+}
+.letter-foot p {
+  flex: 1 1 15em;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+/* The envelope under it */
+.cover {
+  position: absolute;
+  z-index: 0;
+  top: 58px;
+  inset-inline-end: -26px;
+  width: 650px;
+  height: 430px;
+  transform: rotate(7deg);
+  backface-visibility: hidden;
+}
+[dir="rtl"] .cover {
+  transform: rotate(-7deg);
+}
+.cover .envelope {
+  height: 100%;
+  box-shadow: 0 26px 50px -30px rgb(10 22 45 / 0.6);
+}
+.by-air {
+  position: absolute;
+  bottom: 24px;
+  inset-inline-end: 26px;
+  display: grid;
+  padding: 7px 16px 9px;
+  background: var(--stripe-blue);
+  color: #fff;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.15;
+}
+.by-air span:first-child {
+  font-weight: 700;
+  font-size: 1.45rem;
+}
+/* Perforated: holes along the edge, through which the paper below shows. */
+.postage {
+  --hole: 4px;
+  position: absolute;
+  top: 26px;
+  inset-inline-end: 28px;
+  padding: 14px 14px 8px;
+  background:
+    radial-gradient(circle, transparent calc(var(--hole) - 0.4px), var(--stamp-paper) var(--hole)) calc(-1.5 * var(--hole)) calc(-1.5 * var(--hole)) / calc(3 * var(--hole)) calc(3 * var(--hole)) round,
+    linear-gradient(var(--stamp-paper) 0 0) no-repeat 50% / calc(100% - 3 * var(--hole)) calc(100% - 3 * var(--hole));
+  --stamp-paper: #d3e0f3;
+  color: #13284b;
+}
+.dark .postage {
+  --stamp-paper: #c3d3ec;
+}
+.postage img {
+  display: block;
+  width: 92px;
+  height: 92px;
+  object-fit: cover;
+}
+.postage p {
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.postmark {
+  position: absolute;
+  top: 34px;
+  inset-inline-end: 84px;
+  color: var(--ink);
+  opacity: 0.86;
+  transform: rotate(-16deg);
+}
+.postmark text {
+  fill: currentColor;
+  stroke: none;
+  font: 700 11.5px var(--serif);
+}
+.address-lines {
+  position: absolute;
+  top: 56%;
+  inset-inline-start: 34%;
+  font-family: var(--serif);
+  font-size: 1.42rem;
+  line-height: 1.2;
+}
+.address-lines p {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.address-lines p + p {
+  margin-top: 9px;
+}
+@media (max-width: 1180px) {
+  /* No room beside the letter: its upper edge looks out behind it. */
+  .desk {
+    padding-top: 14px;
+  }
+  .letter {
+    width: 100%;
+    margin-top: 52px;
+  }
+  .cover,
+  [dir="rtl"] .cover {
+    top: 0;
+    inset-inline: 14px;
+    width: auto;
+    height: 330px;
+    transform: rotate(-1.4deg);
+  }
+  .by-air {
+    top: 7px;
+    bottom: auto;
+    inset-inline: 14px auto;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 3px 12px 5px;
+    font-size: 1rem;
+  }
+  .by-air span:first-child {
+    font-size: 1.12rem;
+  }
+  .postage {
+    top: 8px;
+    inset-inline-end: 16px;
+  }
+  .postmark {
+    top: 4px;
+    inset-inline-end: 78px;
+  }
+}
+@media (max-width: 560px) {
+  .cover,
+  [dir="rtl"] .cover {
+    inset-inline: 6px;
+    transform: rotate(-2deg);
+  }
+  .letter {
+    margin-inline: -4px;
+    width: calc(100% + 8px);
+  }
+  .by-air span:last-child {
+    display: none;
+  }
+  .letter-head > div {
+    padding-block: 7px;
+  }
+  .letter-foot .btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* The inboxes ------------------------------------------------------------ */
+
+.intro {
+  display: grid;
+  gap: 16px;
+  max-width: 46em;
+}
+.intro p {
+  max-width: 36em;
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+.intro h2:focus {
+  outline: none;
+}
+.inboxes {
+  padding-block: clamp(20px, 3vw, 40px) clamp(72px, 9vw, 130px);
+}
+.inbox-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 44px clamp(32px, 5vw, 76px);
+  margin-top: clamp(36px, 4.5vw, 60px);
+}
+.inbox {
+  margin: 0;
+  min-width: 0;
+}
+.inbox figcaption {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+  line-height: 1.4;
+}
+.inbox-phone {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 376px;
+}
+.mail {
+  overflow: hidden;
+  border: 1px solid var(--field);
+  background: #fff;
+  color: #13284b;
+  color-scheme: light;
+  font: 15px/1.5 Arial, Helvetica, sans-serif;
+}
+.inbox-light .mail {
+  display: grid;
+  grid-template-columns: minmax(180px, 26%) minmax(0, 1fr);
+}
+.mail-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-inline-end: 1px solid #c9d5e8;
+  background: #f3f7fd;
+}
+.mail-list li {
+  position: relative;
+  padding: 12px 14px 12px 26px;
+  border-bottom: 1px solid #d9e2f0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+[dir="rtl"] .mail-list li {
+  padding: 12px 26px 12px 14px;
+}
+.mail-list :is(strong, span) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mail-list strong {
+  font-weight: 600;
+}
+.mail-list span {
+  color: #475b7b;
+}
+.mail-new {
+  background: #fff;
+}
+.mail-new::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  inset-inline-start: 11px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1c55b0;
+}
+[data-sent] .mail-new {
+  animation: arrive 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+@keyframes arrive {
+  from {
+    transform: translateY(-100%);
+  }
+}
+.mail-page {
+  min-width: 0;
+  padding: 20px clamp(16px, 2vw, 28px) 26px;
+}
+.mail-from {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #d9e2f0;
+}
+.mail-face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #1c55b0;
+  color: #fff;
+  font-weight: 700;
+}
+.mail-from p {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-width: 0;
+}
+.mail-from p span {
+  color: #475b7b;
+}
+.mail-text {
+  display: grid;
+  gap: 0.8em;
+  padding-block: 16px 12px;
+}
+.inbox-dark {
+  display: grid;
+  grid-template-columns: minmax(170px, 26%) minmax(0, 1fr);
+  gap: 26px;
+}
+.inbox-dark figcaption {
+  order: -1;
+  align-content: start;
+  margin-top: 6px;
+}
+.inbox-dark .mail {
+  border-color: #46587a;
+  color: #e9eef8;
+}
+.inbox-dark .mail-from {
+  border-color: #46587a;
+}
+.inbox-dark .mail-from p span {
+  color: #b3c0d8;
+}
+/* A telephone is round where paper is square. */
+.inbox-phone .mail {
+  /* Drawn smaller where there is less room than this. */
+  width: 376px;
+  zoom: var(--fit, 1);
+  border: 8px solid #13284b;
+  border-radius: 34px;
+}
+.dark .inbox-phone .mail {
+  border-color: #5a6f97;
+}
+.inbox-phone .mail-page {
+  padding: 14px 16px 26px;
+  overflow: hidden;
+}
+.mail-bar {
+  display: flex;
+  gap: 18px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #d9e2f0;
+  color: #1c55b0;
+}
+.mail-bar svg:first-child {
+  margin-inline-end: auto;
+}
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  margin-top: 40px;
+}
+@media (max-width: 1080px) {
+  .inbox-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inbox-phone {
+    grid-column: 1;
+    grid-row: auto;
+    display: grid;
+    grid-template-columns: 376px minmax(0, 1fr);
+    gap: 32px;
+    width: auto;
+  }
+  .inbox-phone figcaption {
+    align-self: center;
+  }
+}
+@media (max-width: 720px) {
+  .inbox-light .mail,
+  .inbox-dark,
+  .inbox-phone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mail-list {
+    border-inline-end: 0;
+  }
+  .mail-list li:nth-child(n + 3) {
+    display: none;
+  }
+  .inbox-dark {
+    gap: 0;
+  }
+  .inbox-dark figcaption {
+    order: 0;
+    margin-top: 16px;
+  }
+  .inbox-phone {
+    gap: 0;
+    justify-items: start;
+  }
+  .after .btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* The sheet of stamps ----------------------------------------------------- */
+
+.stamps {
+  padding-block: clamp(68px, 8vw, 116px) clamp(72px, 9vw, 128px);
+  background: var(--sheet);
+  color: var(--on-sheet);
+}
+.stamps :focus-visible {
+  outline-color: var(--on-sheet);
+}
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: clamp(32px, 4vw, 52px);
+}
+.stamp-row {
+  display: contents;
+}
+.stamp {
+  --hole: 6px;
+  --stamp-paper: var(--paper);
+  --fit: 0.84;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 30px 28px 20px;
+  background:
+    radial-gradient(circle, transparent calc(var(--hole) - 0.5px), var(--stamp-paper) var(--hole)) calc(-1.5 * var(--hole)) calc(-1.5 * var(--hole)) / calc(3 * var(--hole)) calc(3 * var(--hole)) round,
+    linear-gradient(var(--stamp-paper) 0 0) no-repeat 50% / calc(100% - 3 * var(--hole)) calc(100% - 3 * var(--hole));
+  color: var(--ink);
+  cursor: pointer;
+}
+.stamp input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.stamp:hover {
+  --stamp-paper: var(--tint);
+}
+.stamp:has(:focus-visible) {
+  outline: 3px solid var(--on-sheet);
+  outline-offset: 5px;
+}
+.stamp-picture {
+  display: block;
+  margin-block: auto;
+}
+.stamp-picture .sig {
+  zoom: var(--fit);
+}
+.stamp-name {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.stamp-mark {
+  position: absolute;
+  inset-inline-end: 14px;
+  bottom: 6px;
+  color: var(--red);
+  opacity: 0;
+  transform: rotate(-14deg) scale(1.35);
+  transition: opacity 0.12s, transform 0.18s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+.stamp:has(:checked) .stamp-mark {
+  opacity: 0.92;
+  transform: rotate(-14deg);
+}
+.ink-pad {
+  align-self: center;
+  padding: 10px 8px 10px 20px;
+}
+.ink-pad fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ink-pad legend {
+  padding: 0 0 12px;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+.ink-pad label {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+.ink-pad input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ink-pad label span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.ink-pad :checked + span {
+  box-shadow:
+    0 0 0 3px var(--sheet),
+    0 0 0 6px #fff;
+}
+.ink-pad :focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 8px;
+}
+.ink-pad p {
+  margin-block: 18px 8px;
+  max-width: 24em;
+}
+@media (max-width: 1080px) {
+  .sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ink-pad {
+    grid-column: 1 / -1;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 720px) {
+  .sheet {
+    display: block;
+  }
+  .stamp-row {
+    display: flex;
+    gap: 14px;
+    margin-inline: calc(-1 * var(--side));
+    padding: 8px var(--side) 14px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--side);
+  }
+  .stamp {
+    --fit: 0.7;
+    flex: 0 0 min(84vw, 350px);
+    scroll-snap-align: start;
+  }
+  .ink-pad {
+    margin-top: 22px;
+  }
+}
+
+/* The parts ---------------------------------------------------------------- */
+
+.anatomy {
+  padding-block: clamp(72px, 9vw, 128px);
+  background: var(--paper);
+}
+.anatomy-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  grid-template-areas: "intro intro" "stage parts" "why parts";
+  gap: 0 clamp(32px, 5vw, 72px);
+}
+.anatomy .intro {
+  grid-area: intro;
+}
+.anatomy-stage {
+  grid-area: stage;
+  position: relative;
+  align-self: start;
+  width: max-content;
+  max-width: 100%;
+  margin-top: clamp(36px, 4.5vw, 60px);
+}
+.anatomy-stage .sig {
+  zoom: 1.42;
+}
+.anatomy-frame {
+  position: absolute;
+  border: 2.5px solid var(--red);
+  pointer-events: none;
+  transition: left 0.18s ease-out, top 0.18s ease-out, width 0.18s ease-out, height 0.18s ease-out;
+}
+.anatomy-frame[hidden] {
+  display: none;
+}
+.anatomy-parts {
+  grid-area: parts;
+  display: grid;
+  align-content: start;
+  margin-top: clamp(36px, 4.5vw, 60px);
+  border-top: 1px solid var(--line);
+}
+.anatomy-parts button {
+  min-height: 52px;
+  padding: 11px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  text-align: start;
+}
+.anatomy-parts button:hover {
+  color: var(--accent);
+}
+.anatomy-parts button[aria-pressed="true"] {
+  color: var(--red);
+  font-weight: 700;
+}
+.anatomy-why {
+  grid-area: why;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-height: 14.5em;
+  margin-top: 36px;
+}
+.anatomy-why p {
+  max-width: 38em;
+}
+.anatomy-why code {
+  justify-self: start;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 10px 14px;
+  background: var(--ground);
+  font: 0.95rem/1.5 Consolas, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1080px) {
+  .anatomy-stage .sig {
+    zoom: 1.15;
+  }
+}
+@media (max-width: 860px) {
+  .anatomy-inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "stage" "why" "parts";
+  }
+  .anatomy-stage .sig {
+    zoom: 1;
+  }
+  .anatomy-parts {
+    margin-top: 24px;
+  }
+  .anatomy-why {
+    min-height: 17em;
+    margin-top: 28px;
+  }
+}
+
+/* The staff ---------------------------------------------------------------- */
+
+.staff {
+  padding-block: clamp(72px, 9vw, 128px);
+}
+.staff-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 40px clamp(32px, 5vw, 80px);
+}
+.staff-list {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+.staff-list > p {
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+.staff fieldset {
+  width: 100%;
+  margin: 4px 0 8px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--field);
+}
+.staff label {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(8em, 2fr) 3fr;
+  align-items: center;
+  gap: 2px 16px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.3;
+  cursor: pointer;
+}
+.staff label:hover {
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+.staff label:has(:checked) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.staff label:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.staff input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.staff-card {
+  min-width: 0;
+  padding: clamp(22px, 4vw, 56px) clamp(18px, 3.4vw, 48px);
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+}
+@media (min-width: 1180px) {
+  .staff-card .sig {
+    zoom: 1.16;
+  }
+}
+@media (max-width: 860px) {
+  .staff-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The way out ---------------------------------------------------------------- */
+
+.onward {
+  padding-block: clamp(20px, 3vw, 40px) clamp(56px, 7vw, 96px);
+}
+.onward .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: baseline;
+  gap: 22px clamp(32px, 5vw, 80px);
+}
+.onward h2 {
+  font-size: clamp(1.8rem, 1.2rem + 2vw, 2.8rem);
+}
+.onward ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.onward p {
+  grid-column: 2;
+}
+.onward a {
+  display: inline-block;
+  padding-block: 4px;
+}
+@media (max-width: 860px) {
+  .onward .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .onward p {
+    grid-column: 1;
+  }
+}

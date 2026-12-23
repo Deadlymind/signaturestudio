@@ -1,66 +1,48 @@
-import { LanguageRuntime } from "./language";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { ThemeProvider } from "@/components/theme-provider";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "@/components/ui/sonner";
-import { SITE } from "@/lib/site";
+import { Ancizar_Sans, Ancizar_Serif, Story_Script } from "next/font/google";
+import { DesignArrives } from "@/design/arrive";
+import { Arrive } from "@/kit/Arrive";
+import { Shell } from "@/shell/Shell";
+import { SITE } from "@/site";
+import { LanguageRuntime } from "./language";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-sans",
-  subsets: ["latin"],
-});
+// Two faces of one family, drawn at the national university of Colombia. The pen writes one line on a page.
+const serif = Ancizar_Serif({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-ancizar-serif" });
+const sans = Ancizar_Sans({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-ancizar" });
+const pen = Story_Script({ subsets: ["latin", "latin-ext"], weight: "400", display: "swap", variable: "--font-story" });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const card = { url: "/social/en.png", width: 1200, height: 630 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: {
-    default: SITE.title,
-    template: `%s | ${SITE.name}`,
-  },
+  title: { default: SITE.title, template: `%s | ${SITE.name}` },
   description: SITE.description,
-  keywords: SITE.keywords,
   applicationName: SITE.name,
   alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    siteName: SITE.name,
-    title: SITE.title,
-    description: SITE.description,
-    url: "/",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE.title,
-    description: SITE.description,
-  },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml", sizes: "any" }], apple: "/icons/apple.png" },
+  openGraph: { type: "website", siteName: SITE.name, title: SITE.title, description: SITE.description, url: "/", images: [card] },
+  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description, images: [card.url] },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f0f14" },
+    { media: "(prefers-color-scheme: light)", color: "#e9f0fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#111c30" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
-        <ThemeProvider>
-          <TooltipProvider delayDuration={300}>
-            {children}
-            <Toaster position="bottom-right" richColors closeButton offset={{ bottom: 72, right: 16 }} mobileOffset={{ bottom: 72 }} />
-          </TooltipProvider>
-        </ThemeProvider>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${serif.variable} ${sans.variable} ${pen.variable}`}>
+      <head>
+        <DesignArrives here="new" />
+      </head>
+      <body>
+        <Arrive />
+        <Shell>{children}</Shell>
         <LanguageRuntime />
-
       </body>
     </html>
   );

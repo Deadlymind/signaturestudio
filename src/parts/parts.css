@@ -1,0 +1,462 @@
+/* Fields and windows. A field is a line to write on; a window is a sheet of paper. */
+
+.field {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.field label,
+.segments legend {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.field :is(input:not([type="range"], [type="color"]), textarea, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 5px 0;
+  border: 0;
+  border-bottom: 1px solid var(--field);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.08rem;
+  line-height: 1.4;
+}
+.field textarea {
+  display: block;
+  min-height: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--field);
+  background: var(--paper);
+  resize: vertical;
+}
+.field select {
+  padding-inline-end: 24px;
+  appearance: none;
+  background: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 9px) 55% / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) calc(100% - 3px) 55% / 6px 6px no-repeat;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+[dir="rtl"] .field select {
+  background-position: 3px 55%, 9px 55%;
+}
+.field select option {
+  background: var(--paper);
+  color: var(--ink);
+}
+.field ::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+.field :is(input:not([type="range"], [type="color"]), textarea, select):is(:hover) {
+  border-color: var(--ink);
+}
+.field :is(input:not([type="range"], [type="color"]), textarea, select):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 1px 0 var(--accent);
+}
+.field textarea:focus {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.field-wrong :is(input, textarea) {
+  border-color: var(--stop) !important;
+}
+.field-hint,
+.field-problem {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.field-problem {
+  color: var(--stop);
+}
+
+/* Numbers and colours */
+.slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3em auto;
+  align-items: center;
+  gap: 8px;
+}
+.slider > span {
+  color: var(--muted);
+}
+.slider input[type="number"] {
+  appearance: textfield;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.slider input[type="number"]::-webkit-inner-spin-button {
+  display: none;
+}
+.slider input[type="range"],
+.crop input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: 38px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+:is(.slider, .crop) input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--field);
+}
+:is(.slider, .crop) input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: var(--field);
+}
+:is(.slider, .crop) input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 24px;
+  margin-top: -11px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--accent);
+}
+:is(.slider, .crop) input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 24px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.colour {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.colour input[type="color"] {
+  width: 46px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--field);
+  border-radius: 2px;
+  background: none;
+  cursor: pointer;
+}
+.colour input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+.colour input[type="color"]::-webkit-color-swatch {
+  border: 0;
+}
+.colour input[type="text"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One out of a few */
+.segments {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.segments legend {
+  padding: 0 0 6px;
+}
+.segments > div {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--field);
+  border-radius: 2px;
+}
+.segments label {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.segments input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segments label > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  height: 100%;
+  padding: 5px 11px;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.segments label:hover > span {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.segments :checked + span,
+.segments label:hover > :checked + span {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.segments :focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* On and off */
+.switch label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.switch-track {
+  flex: none;
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border: 1.5px solid var(--field);
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color var(--quick), border-color var(--quick);
+}
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 1px;
+  background: var(--field);
+  transition: inset-inline-start var(--quick), background-color var(--quick);
+}
+.switch :checked + .switch-track {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.switch :checked + .switch-track::after {
+  inset-inline-start: 21px;
+  background: var(--on-accent);
+}
+.switch :focus-visible + .switch-track {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.switch-words {
+  line-height: 1.25;
+}
+.switch .field-hint {
+  margin: 0 0 4px;
+  padding-inline-start: 54px;
+}
+.group {
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+}
+.group > .switch .switch-words {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.22rem;
+}
+.group-fields {
+  display: grid;
+  gap: 16px;
+  padding-block: 8px 10px;
+}
+@media (pointer: coarse) {
+  .field :is(input:not([type="range"], [type="color"]), select) {
+    min-height: 44px;
+  }
+  .segments label > span,
+  .switch label {
+    min-height: 44px;
+  }
+  .slider input[type="range"] {
+    height: 44px;
+  }
+  .colour input[type="color"] {
+    height: 40px;
+  }
+}
+
+/* Windows ----------------------------------------------------------------- */
+
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(860px, calc(100dvh - 40px));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+.dialog-wide {
+  width: min(1060px, calc(100vw - 32px));
+}
+.dialog::backdrop {
+  background: rgb(13 27 53 / 0.62);
+}
+.dialog-paper {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 18px 10px 28px;
+}
+[dir="rtl"] .dialog-head {
+  padding: 18px 28px 10px 18px;
+}
+.dialog-head h2 {
+  font-size: 1.85rem;
+}
+.dialog-body {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  padding: 4px 28px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 16px 28px 20px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 640px) {
+  .dialog {
+    width: 100vw;
+    max-height: calc(100dvh - 24px);
+    margin: auto 0 0;
+  }
+  .dialog-head {
+    padding: 14px 8px 8px 18px;
+  }
+  [dir="rtl"] .dialog-head {
+    padding: 14px 18px 8px 8px;
+  }
+  .dialog-head h2 {
+    font-size: 1.6rem;
+  }
+  .dialog-body {
+    padding-inline: 18px;
+  }
+  .dialog-foot {
+    padding-inline: 18px;
+  }
+  .dialog-foot .btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* Shared by the editor and the page for a team -------------------------------- */
+
+.toolbar-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 340px;
+  min-height: 40px;
+  padding: 4px 8px;
+  margin-inline-start: -8px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.32rem;
+}
+.toolbar-name:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.toolbar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.toolbar-state {
+  min-width: 9.5em;
+  color: var(--muted);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.toolbar-steps {
+  display: flex;
+}
+.fields {
+  display: grid;
+  gap: 16px;
+}
+.fields-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px 20px;
+}
+.trouble {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.trouble li {
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--stop);
+}
+.trouble .trouble-warn {
+  border-color: var(--warn);
+}
+.level-good {
+  color: var(--good);
+}
+.level-note {
+  color: var(--accent);
+}
+.level-warn {
+  color: var(--warn);
+}
+.level-stop {
+  color: var(--stop);
+}
+.probe {
+  position: absolute;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}

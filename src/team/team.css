@@ -1,0 +1,424 @@
+/* A team: the list on the left like an address book, the signature of one person and the envelope on the right. */
+
+/* Before there is a list */
+.team-start {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 32px clamp(32px, 5vw, 72px);
+  margin-top: clamp(32px, 4.4vw, 56px);
+}
+.team-start .envelope-paper {
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  padding: clamp(24px, 4.4vw, 60px);
+}
+.team-start h2 {
+  font-size: clamp(2rem, 1.4rem + 2vw, 3.1rem);
+}
+.team-start .envelope-paper p {
+  max-width: 32em;
+  line-height: 1.45;
+}
+.team-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.team-other {
+  display: grid;
+  align-content: center;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--field);
+  list-style: none;
+}
+.team-other li {
+  border-bottom: 1px solid var(--line);
+}
+.team-other button {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  padding: 18px 8px;
+  border: 0;
+  background: none;
+  line-height: 1.35;
+  text-align: start;
+}
+.team-other button:hover {
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+.team-other svg {
+  margin-top: 3px;
+  color: var(--accent);
+}
+.team-other button > span {
+  display: grid;
+  gap: 2px;
+}
+.team-other strong {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.32rem;
+  line-height: 1.2;
+}
+
+/* With a list */
+.team-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: clamp(28px, 4vw, 48px);
+  padding-block: 7px;
+  border-block: 1px solid var(--line);
+}
+.team-open {
+  margin-inline-start: auto;
+}
+.team-room {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  align-items: start;
+  gap: 28px clamp(28px, 4vw, 56px);
+  margin-top: 22px;
+}
+.team-side {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.team-note {
+  padding: 12px 0 16px;
+  color: var(--muted);
+}
+
+/* What the columns are */
+.columns {
+  border-bottom: 1px solid var(--line);
+}
+.columns summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0 12px;
+  line-height: 1.3;
+  list-style: none;
+  cursor: pointer;
+}
+.columns summary::-webkit-details-marker {
+  display: none;
+}
+.columns summary svg {
+  margin-top: 4px;
+  transition: transform var(--quick);
+}
+.columns[open] summary svg {
+  transform: rotate(180deg);
+}
+.columns summary > span {
+  display: grid;
+}
+.columns summary strong {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.32rem;
+}
+.columns summary span span {
+  color: var(--muted);
+}
+.columns-body {
+  display: grid;
+  gap: 14px;
+  padding-block: 6px 26px;
+}
+.columns-body .fields-two {
+  align-items: start;
+}
+.columns-body h3 {
+  margin-top: 14px;
+  font-size: 1.22rem;
+}
+.columns-body .field-hint {
+  overflow-wrap: anywhere;
+}
+.columns-common {
+  display: grid;
+  gap: 4px;
+}
+
+/* The people */
+.people {
+  margin-top: 22px;
+}
+.people-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+.people-head h2 {
+  font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.5rem);
+}
+.people-head p {
+  color: var(--muted);
+}
+.people-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 14px;
+}
+.people-search {
+  position: relative;
+  flex: 1 1 12em;
+  display: flex;
+  align-items: center;
+}
+.people-search svg {
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+.people-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  padding-inline-start: 28px;
+  border: 0;
+  border-bottom: 1px solid var(--field);
+  border-radius: 0;
+  background: none;
+}
+.people-search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.people-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 1px 0 var(--accent);
+}
+.people-wrong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--warn);
+  border-radius: 2px;
+  background: none;
+  color: var(--warn);
+  line-height: 1.2;
+}
+.people-wrong[aria-pressed="true"] {
+  background: var(--warn);
+  color: var(--ground);
+}
+.people fieldset {
+  min-width: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+.people fieldset > ul {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--field);
+  list-style: none;
+}
+.people fieldset > ul > li {
+  border-bottom: 1px solid var(--line);
+}
+.people-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.people-line:hover {
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+.people-line input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.people-line > span {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(8em, 1fr) minmax(0, 1fr);
+  gap: 2px 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.people-line > span > span {
+  color: var(--muted);
+}
+.people-line svg {
+  color: var(--warn);
+}
+.people-line:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+[data-open] > .people-line {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-open] > .people-line :is(span span, svg) {
+  color: inherit;
+}
+[data-open] > .people-line:has(:focus-visible) {
+  outline-offset: 2px;
+}
+.people-fields {
+  display: grid;
+  gap: 16px;
+  padding: 18px 16px 18px;
+  background: var(--paper);
+}
+.people-says {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--warn);
+  line-height: 1.35;
+}
+.people-says li {
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--warn);
+}
+.people-says li + li {
+  margin-top: 8px;
+}
+.people-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  color: var(--stop);
+  font-weight: 400;
+}
+.people-none {
+  padding: 18px 12px;
+}
+.people-more {
+  margin-top: 16px;
+}
+
+/* One person's signature */
+.card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+.card-head h3 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-paper {
+  padding: clamp(18px, 2.6vw, 34px);
+  overflow-x: auto;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.card-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.people-fields .card {
+  margin: 4px -16px -18px;
+  padding: 18px 16px;
+  background: var(--ground);
+}
+
+/* The envelope with the ZIP in it */
+.team-side .envelope-paper {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+}
+.team-side h2 {
+  font-size: 1.62rem;
+  line-height: 1.15;
+}
+.team-side .envelope-paper > p {
+  font-size: 1.06rem;
+  line-height: 1.4;
+}
+.team-edit {
+  white-space: nowrap;
+}
+.team-save {
+  min-height: 56px;
+  font-size: 1.18rem;
+  font-variant-numeric: tabular-nums;
+}
+.team-wrong {
+  color: var(--warn);
+}
+
+@media (max-width: 1040px) {
+  .team-room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .team-side {
+    position: static;
+  }
+}
+@media (max-width: 860px) {
+  .team-start {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .team-bar .toolbar-state {
+    display: none;
+  }
+  .team-bar .toolbar-steps {
+    margin-inline-start: auto;
+  }
+  .team-open {
+    display: none;
+  }
+  .people-line > span {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .people-line {
+    min-height: 56px;
+  }
+}
+@media (max-width: 440px) {
+  .columns-body .fields-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card-ways .btn {
+    flex: 1 1 auto;
+  }
+}

@@ -18,6 +18,10 @@ A free, browser-only professional email signature generator for individuals, fre
 
 No backend, no database, no authentication, no paid APIs.
 
+## Two designs
+
+Two designs of this app live at the same address: the classic one, which visitors see first, and the new one. The button in the header changes between them, and a cookie remembers the choice. This branch holds the classic design; the new one is in the branch [`new-design`](https://github.com/Deadlymind/signaturestudio/tree/new-design). `.github/workflows/publish.yml` builds both and publishes them together, and `src/design/` explains how the change works.
+
 ## Tech stack
 
 Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS 4 · shadcn/ui (Radix) · Lucide icons · next-themes · sonner

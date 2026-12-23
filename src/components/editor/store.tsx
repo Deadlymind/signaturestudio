@@ -163,6 +163,8 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
     const t = window.setTimeout(() => {
       const ok = saveDraft({ config: raw, activeId });
       if (!ok) setStorageOk(false);
+      // The browser's storage is full or closed: the button for the design opens a tab of its own then, so that this page stays.
+      window.loadoutOpenWork = !ok;
     }, 300);
     return () => window.clearTimeout(t);
   }, [raw, activeId]);

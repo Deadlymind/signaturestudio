@@ -93,7 +93,7 @@ describe("the signature that is open in the classic design", () => {
     // It is offered to take them out, one by one, and never done without asking.
     expect(fixAll(said(saved))).toEqual([]);
     const clean = said(saved).reduce((config, one) => (one.fix ? one.fix.apply(config) : config), saved.config);
-    expect(renderSignature(saved.config)).toMatch(/randomuser\.me.*northwind/s);
+    for (const left of ["randomuser.me", "placehold.co", "northwind.studio"]) expect(renderSignature(saved.config)).toContain(left);
     expect(renderSignature(clean)).not.toMatch(/randomuser|placehold|northwind|avery/);
     expect(renderSignature(clean)).toContain("tilda@coppersteam.example");
     expect(said({ ...saved, config: clean })).toEqual([]);

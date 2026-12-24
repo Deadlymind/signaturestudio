@@ -1336,7 +1336,7 @@ html:not([lang="en"]) .checks-row li button > span {
   overflow-wrap: normal;
   hyphens: manual;
 }
-@media (min-width: 700px) {
+@media (min-width: 761px) {
   html:not([lang="en"]) .checks-row ul {
     grid-template-columns: repeat(7, minmax(min-content, 1fr));
   }
